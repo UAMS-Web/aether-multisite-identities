@@ -54,6 +54,10 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 
 `UAMSWeb\Aether\MultisiteIdentities\Support\ChildSitesResolver::forSite('<handle>')` returns the handles of a site's direct children, in site order: the sites whose localization of the global set `global_set_handle` names has that site as its origin. The `child_sites` fieldtype is Statamic's `sites` fieldtype limited to the direct children of the site selected in the Control Panel's site selector. It saves what Statamic's `sites` fieldtype saves: the selected handle for a field with `max_items: 1`, as `aether-pages`' `child_site_link` blueprint sets, and the list of handles otherwise. A blueprint field of type `child_sites` loads it without further setup.
 
+## Department hub audit
+
+`php artisan multisite:audit-department-hubs` reports the Departmental News Hub sites whose `schema_subject` is empty. A site is a hub when its own localization of the global set `global_set_handle` names stores a `department_organization`. The command exits `1` and lists each hub site that has no `schema_subject`, so it can gate a pre-launch check. It exits `0` when every hub site has one, and when no site is a hub, which it says.
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).

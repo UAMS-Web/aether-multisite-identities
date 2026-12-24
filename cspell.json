@@ -24,7 +24,9 @@
         {
             "filename": "{README.md,docs/wiki/Reference.md,resources/blueprints/**,tests/**}",
             "words": ["uamsweb", "fieldsets", "noindex"]
-        }
+        },
+        // A name that cannot be reworded: Laravel's `PendingCommand::doesntExpectOutputToContain()`.
+        { "filename": "tests/Integration/AuditDepartmentHubSitesTest.php", "words": ["doesnt"] }
     ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
