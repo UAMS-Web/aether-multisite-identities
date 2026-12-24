@@ -1,0 +1,42 @@
+title: 'Stub of the host fieldset uamsweb_common_social'
+fields:
+  -
+    handle: facebook
+    field:
+      type: text
+  -
+    handle: x
+    field:
+      type: text
+  -
+    handle: instagram
+    field:
+      type: text
+  -
+    handle: youtube
+    field:
+      type: text
+  -
+    handle: linkedin
+    field:
+      type: text
+  -
+    handle: pinterest
+    field:
+      type: text
+  -
+    handle: bluesky
+    field:
+      type: text
+  -
+    handle: vimeo
+    field:
+      type: text
+  -
+    handle: mastodon
+    field:
+      type: text
+  -
+    handle: github
+    field:
+      type: text

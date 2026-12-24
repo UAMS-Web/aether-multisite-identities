@@ -22,6 +22,42 @@ For local development, [connect the checkout to a Statamic host](docs/DEVELOPMEN
 composer require uams-web/aether-multisite-identities:@dev
 ```
 
+## Configuration
+
+Publish the configuration file to the host's `config/` directory:
+
+```bash
+php artisan vendor:publish --tag=aether-multisite-identities-config
+```
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `global_set_handle` | `uams_multisite_settings` | The global set that holds each site's identity. |
+| `logo_container` | `logos` | The asset container the site logos are stored in. |
+| `footer_logo_field` | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
+
+A key the host leaves out keeps its default.
+
+## Identity blueprint
+
+The add-on ships the blueprint of the identity global set, `resources/blueprints/globals/uams_multisite_settings.yaml`, and serves it for the set that `global_set_handle` names. A host that keeps its own `resources/blueprints/globals/<handle>.yaml` overrides it: Statamic reads the host's file first and falls back to the add-on's only when there is none. Saving the set's blueprint in the Control Panel's blueprint editor writes such a copy, which then hides every later change to the add-on's blueprint. Delete the host's copy to use the add-on's again.
+
+The blueprint imports two fieldsets the host still provides, `uamsweb_common_social` and the `gtm_id` field of `uamsweb_common_identifiers`, until a shared add-on serves them ([UAMS-Web/aether-shared#154](https://github.com/UAMS-Web/aether-shared/issues/154)). Its `department_hub` and `post_settings` tabs stay in this blueprint until the add-ons that own those features take them over.
+
+## Site tree
+
+`UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache::snapshot()` returns a `SiteTreeSnapshot` of every configured site: its parent, which is its localization origin in the global set `global_set_handle` names (a site with none is a root), and its `subject`, inherited from the origin when the site stores none. The snapshot answers `descendants()`, `isTier()`, `nearestTier()` and `covered()` for search.
+
+The tree is cached forever under the key `multisite.search-site-tree`, the key the host application used before the move, with a fingerprint of the set's own file and each site's variables file, so an edited file rebuilds it on the next request. A global set save or delete, a variables save or delete, and a Stache clear or warm forget it. `SiteTreeCache` is bound `scoped`, so one request that resolves it from the container reads the cache once.
+
+## Child sites
+
+`UAMSWeb\Aether\MultisiteIdentities\Support\ChildSitesResolver::forSite('<handle>')` returns the handles of a site's direct children, in site order: the sites whose localization of the global set `global_set_handle` names has that site as its origin. The `child_sites` fieldtype is Statamic's `sites` fieldtype limited to the direct children of the site selected in the Control Panel's site selector. It saves what Statamic's `sites` fieldtype saves: the selected handle for a field with `max_items: 1`, as `aether-pages`' `child_site_link` blueprint sets, and the list of handles otherwise. A blueprint field of type `child_sites` loads it without further setup.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
+
 ## Development
 
 Run `composer install`, then `npm ci`. Run `composer ci` and `npm run test:scripts` to check the package. The [submission checklist](docs/SUBMISSION.md) covers release and publication.
