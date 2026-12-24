@@ -38,6 +38,10 @@ php artisan vendor:publish --tag=aether-multisite-identities-config
 
 A key the host leaves out keeps its default.
 
+## License
+
+MIT. See [`LICENSE`](LICENSE).
+
 ## Development
 
 Run `composer install`, then `npm ci`. Run `composer ci` and `npm run test:scripts` to check the package. The [submission checklist](docs/SUBMISSION.md) covers release and publication.
