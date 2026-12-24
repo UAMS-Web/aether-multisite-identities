@@ -1,5 +1,5 @@
 {
-    "name": "statamic-addon-template",
+    "name": "aether-multisite-identities",
     "private": true,
     "type": "module",
     "engines": {

@@ -36,7 +36,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Companion.** `UAMS-Web/uams-statamic#261`.
 
-## 2026-12-05: A template repository skips the wiki currency check (#134)
+## 2026-12-05: A template repository skips the wiki currency check (UAMS-Web/statamic-addon-template#134)
 
 **Decision.** `publish-wiki.yml` runs `check-wiki-current.mjs` before publishing, except where `github.event.repository.is_template` is true.
 
@@ -46,7 +46,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Companion.** `UAMS-Web/statamic-addon-template#134`.
 
-## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (#197)
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` (UAMS-Web/statamic-addon-template#197)
 
 **Decision.** `composer.json` requires `statamic/cms` `^6.43.2`, as every repository of the organization does.
 
@@ -56,7 +56,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Companion.** `UAMS-Web/statamic-addon-template#197`.
 
-## 2026-12-14: Pest also runs on Windows (#201)
+## 2026-12-14: Pest also runs on Windows (UAMS-Web/statamic-addon-template#201)
 
 **Decision.** The chain's `pest` job runs on `windows-latest` as well as `ubuntu-latest` (`windows-jobs: pest`). No job runs on macOS, and every other job stays on Linux. Add-ons already generated from the template keep their own workflow.
 
@@ -65,3 +65,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Linux only, which leaves both guards untested where they matter. Windows and macOS legs: no failure that only macOS shows is on record.
 
 **Companion.** `UAMS-Web/statamic-addon-template#201`.
+
+## 2026-12-23: Started `multisite-identities` from the add-on template (#1)
+
+**Decision.** This repository started from `UAMS-Web/statamic-addon-template` at `1c96701`, with the namespace `UAMSWeb\Aether\MultisiteIdentities`, the package `uams-web/aether-multisite-identities` and the configuration handle `aether-multisite-identities`. The entries before this one came with the template and record decisions made there; they hold here because this repository carries the same files.
+
+**Why.** The add-on lifecycle starts every add-on from the template, and every add-on in the Aether ecosystem sits under `UAMSWeb\Aether\`. The ticket names the namespace with no family level.
+
+**Rejected.** Deleting the template's entries: they explain files this repository still carries, such as the wiki currency skip in `publish-wiki.yml`.
+
+**Companion.** #1.
