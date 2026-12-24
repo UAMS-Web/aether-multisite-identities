@@ -8,6 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use UAMSWeb\Aether\MultisiteIdentities\Support\DepartmentHubAudit;
+use UAMSWeb\Aether\MultisiteIdentities\Support\IdentityGlobalSet;
 
 /**
  * Report opt-in Departmental News Hub sites whose `schema_subject` is
@@ -41,7 +42,7 @@ class AuditDepartmentHubSites extends Command
 
         // Fail on a set that does not exist, which is a configuration error rather than an empty audit
         if ($hubs === null) {
-            $this->error(\sprintf('The global set "%s" that aether-multisite-identities.global_set_handle names does not exist.', $audit->globalSetHandle()));
+            $this->error(\sprintf('The global set "%s" that aether-multisite-identities.global_set_handle names does not exist.', IdentityGlobalSet::handle()));
 
             return self::FAILURE;
         }

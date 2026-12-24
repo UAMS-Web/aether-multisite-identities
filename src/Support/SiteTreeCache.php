@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\MultisiteIdentities\Support;
 
 use Illuminate\Support\Facades\Cache;
-use InvalidArgumentException;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Facades\Stache;
@@ -88,7 +87,7 @@ final class SiteTreeCache
     {
         $parents = [];
         $subjects = [];
-        $set = GlobalSet::find($this->handle());
+        $set = GlobalSet::find(IdentityGlobalSet::handle());
         $sites = Site::all();
 
         foreach (is_iterable($sites) ? $sites : [] as $site) {
@@ -123,9 +122,10 @@ final class SiteTreeCache
      */
     private function fingerprint(): string
     {
+        $handle = IdentityGlobalSet::handle();
         $files = [
-            $this->directory('globals').$this->handle().'.yaml',
-            ...(glob($this->directory('global-variables').'*/'.$this->handle().'.yaml') ?: []),
+            $this->directory('globals').$handle.'.yaml',
+            ...(glob($this->directory('global-variables').'*/'.$handle.'.yaml') ?: []),
         ];
 
         // Each file by its path, so contents moved between files change the hash too, and an absent
@@ -137,21 +137,6 @@ final class SiteTreeCache
         }
 
         return hash('xxh128', serialize($contents));
-    }
-
-    /**
-     * The handle of the identity global set, from the add-on's config.
-     */
-    private function handle(): string
-    {
-        $handle = config('aether-multisite-identities.global_set_handle');
-
-        // Refuse a handle that names no set, saying which setting to fix
-        if (! \is_string($handle) || $handle === '') {
-            throw new InvalidArgumentException('aether-multisite-identities.global_set_handle must name a global set; it is '.get_debug_type($handle).'.');
-        }
-
-        return $handle;
     }
 
     /**

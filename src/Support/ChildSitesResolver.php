@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\MultisiteIdentities\Support;
 
 use Illuminate\Support\Collection;
-use InvalidArgumentException;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Globals\Variables;
@@ -34,7 +33,7 @@ class ChildSitesResolver
         /** @var list<string> $children */
         $children = [];
 
-        $set = GlobalSet::find($this->globalSetHandle());
+        $set = GlobalSet::find(IdentityGlobalSet::handle());
         $sites = Site::all();
 
         // Check each site's multisite-settings origin; the contract exposes
@@ -64,20 +63,5 @@ class ChildSitesResolver
         }
 
         return collect($children);
-    }
-
-    /**
-     * The handle of the identity global set, from the add-on's config.
-     */
-    private function globalSetHandle(): string
-    {
-        $handle = config('aether-multisite-identities.global_set_handle');
-
-        // Refuse a handle that names no set, saying which setting to fix
-        if (! \is_string($handle) || $handle === '') {
-            throw new InvalidArgumentException('aether-multisite-identities.global_set_handle must name a global set; it is '.get_debug_type($handle).'.');
-        }
-
-        return $handle;
     }
 }
