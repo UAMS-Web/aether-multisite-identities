@@ -48,9 +48,6 @@ class ServiceProvider extends AddonServiceProvider
     #[\Override]
     public function register(): void
     {
-        // Let Statamic register the add-on first
-        parent::register();
-
         // One multisite tree per request, so its cache is read at most once
         $this->app->scoped(SiteTreeCache::class);
     }

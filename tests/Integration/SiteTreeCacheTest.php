@@ -209,7 +209,7 @@ it('rebuilds over a stored entry that is malformed or from other files', functio
 })->with([
     'another fingerprint' => [['fingerprint' => 'stale', 'parents' => ['medicine' => null], 'subjects' => ['medicine' => null]]],
     'not an array' => ['tree'],
-    'no parents' => [['fingerprint' => null, 'subjects' => []]],
+    'no fingerprint' => [['fingerprint' => null, 'subjects' => []]],
 ]);
 
 it("changes the next request's result when a subject or an origin is saved", function (string $event): void {
@@ -271,3 +271,39 @@ it('serves one cache instance per request scope', function (): void {
     expect($again)->toBe($first)
         ->and(app(SiteTreeCache::class))->not->toBe($first);
 });
+
+it('rebuilds over an entry with the current fingerprint and a malformed tree', function (string $broken): void {
+    // Store a good entry, then break one half of its tree under the same fingerprint
+    siteTreeThrowawayStores();
+    siteTreeMockGlobals(['default' => [null, 'root'], 'medicine' => ['default', 'major_entity'], 'dept' => ['medicine', 'sub_entity']], finds: 2);
+    nextRequestTree();
+    $stored = Cache::get(SiteTreeCache::KEY);
+    expect($stored)->toBeArray();
+
+    /** @var array<string, mixed> $stored */
+    $stored[$broken] = 'tree';
+    Cache::forever(SiteTreeCache::KEY, $stored);
+
+    // Expect the tree built again from the set
+    expect(nextRequestTree()->covered('medicine'))->toBe(['medicine', 'dept']);
+})->with(['parents', 'subjects']);
+
+it('refuses a global set handle that names no set, naming the setting', function (mixed $handle, string $type): void {
+    // Point the config at a value that names no set
+    siteTreeThrowawayStores();
+    config()->set('aether-multisite-identities.global_set_handle', $handle);
+
+    // Read the tree, keeping the message of the error it throws
+    $message = null;
+    try {
+        nextRequestTree();
+    } catch (InvalidArgumentException $invalidArgumentException) {
+        $message = $invalidArgumentException->getMessage();
+    }
+
+    // Expect the whole message: the setting's name and the type it holds
+    expect($message)->toBe("aether-multisite-identities.global_set_handle must name a global set; it is {$type}.");
+})->with([
+    'unset' => [null, 'null'],
+    'empty' => ['', 'string'],
+]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\MultisiteIdentities\Support;
 
 use Illuminate\Support\Facades\Cache;
+use InvalidArgumentException;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Facades\Stache;
@@ -17,9 +18,10 @@ use UAMSWeb\Aether\MultisiteIdentities\Listeners\ForgetSiteTree;
  * The {@see SiteTreeSnapshot} for search, built from the identity global set and cached
  * (UAMS-Web/uams-statamic#480, moved here in #6). The set is the one `global_set_handle` names.
  *
- * Building it reads every site's localization of the global set (255 `in()` reads). The result is
- * cached under {@see KEY}, the key the host used before the move, with a fingerprint of the files the global set is stored in, so no edit
- * reaches a request stale, by whatever route it arrives:
+ * Building it reads every site's localization of the global set, one `in()` read per configured
+ * site. The result is cached under {@see KEY}, the key the host used before the move, with a
+ * fingerprint of the files the global set is stored in, so no edit reaches a request stale, by
+ * whatever route it arrives:
  *
  * - **The fingerprint** hashes the content of the global set's own file (the origins) and of each
  *   site's variables file (the `subject`s), keyed by path. A save from the Control Panel, a deploy and a hand
@@ -29,7 +31,8 @@ use UAMSWeb\Aether\MultisiteIdentities\Listeners\ForgetSiteTree;
  *   the Stache is refreshed rebuilds from the Stache it has; the refresh then forgets that build,
  *   so it is never kept past the Stache it came from.
  *
- * One instance serves a request (it is bound `scoped`), so the cache is read at most once.
+ * One instance serves a request when it is resolved from the container (it is bound `scoped`), so
+ * the cache is read at most once.
  */
 final class SiteTreeCache
 {
@@ -141,7 +144,14 @@ final class SiteTreeCache
      */
     private function handle(): string
     {
-        return config()->string('aether-multisite-identities.global_set_handle');
+        $handle = config('aether-multisite-identities.global_set_handle');
+
+        // Refuse a handle that names no set, saying which setting to fix
+        if (! \is_string($handle) || $handle === '') {
+            throw new InvalidArgumentException('aether-multisite-identities.global_set_handle must name a global set; it is '.get_debug_type($handle).'.');
+        }
+
+        return $handle;
     }
 
     /**
