@@ -9,6 +9,7 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\YAML;
 use Statamic\Fields\BlueprintRepository;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache;
 
 /**
  * Service provider for the add-on.
@@ -40,6 +41,16 @@ class ServiceProvider extends AddonServiceProvider
         ],
         'publicDirectory' => 'resources/dist',
     ];
+
+    /**
+     * Register the add-on's bindings.
+     */
+    #[\Override]
+    public function register(): void
+    {
+        // One multisite tree per request, so its cache is read at most once
+        $this->app->scoped(SiteTreeCache::class);
+    }
 
     /**
      * Boot the add-on once Statamic has booted.
