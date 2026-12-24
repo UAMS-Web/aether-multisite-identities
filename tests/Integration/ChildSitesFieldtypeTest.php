@@ -46,7 +46,7 @@ function childSitesConfigureSites(): void
  * Coverage for the `child_sites` fieldtype (UAMS-Web/uams-statamic-archive#219): it narrows the site picker to
  * the editing site's direct children. The children come from
  * ChildSitesResolver (tested separately); this checks the filter that restricts
- * the option list, without the CP's authenticated relationship-index request.
+ * the option list, mostly without the CP's authenticated relationship-index request.
  * Ported with the class from the host's tests/Feature/Fieldtypes/ChildSitesFieldtypeTest.php (#7).
  *
  * @command  vendor/bin/pest tests/Integration/ChildSitesFieldtypeTest.php
@@ -108,17 +108,20 @@ it('serves the child_sites handle from the add-on, for a blueprint that names it
         ->and($field?->fieldtype())->toBeInstanceOf(ChildSites::class);
 });
 
-it('saves the selected site handles unchanged', function (): void {
+it('saves the selected site handles unchanged', function (array $config, array $selected, mixed $saved): void {
     // Process a selection as the Control Panel submits it, through a field of the type
-    $fieldtype = new Field('child_site', ['type' => 'child_sites'])->fieldtype();
+    $fieldtype = new Field('child_site', ['type' => 'child_sites', ...$config])->fieldtype();
     expect($fieldtype)->toBeInstanceOf(ChildSites::class);
 
     /** @var ChildSites $fieldtype */
-    $processed = $fieldtype->process(['health', 'health_coronavirus']);
+    $processed = $fieldtype->process($selected);
 
-    // Expect the same handles back
-    expect($processed)->toBe(['health', 'health_coronavirus']);
-});
+    // Expect the handles as selected
+    expect($processed)->toBe($saved);
+})->with([
+    'one item, as aether-pages configures it' => [['max_items' => 1, 'mode' => 'select'], ['health'], 'health'],
+    'several items' => [[], ['health', 'health_coronavirus'], ['health', 'health_coronavirus']],
+]);
 
 it('asks the resolver for the children of the selected Control Panel site', function (): void {
     // The editing site is the one selected in the Control Panel, not the default

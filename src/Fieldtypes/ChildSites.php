@@ -12,11 +12,12 @@ use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\MultisiteIdentities\Support\ChildSitesResolver;
 
 /**
- * A `sites` relationship fieldtype restricted to the editing site's immediate
- * children (UAMS-Web/uams-statamic-archive#219, moved here in #7).
+ * A `sites` relationship fieldtype restricted to the immediate children of the
+ * site selected in the Control Panel (UAMS-Web/uams-statamic-archive#219, moved here in #7).
  *
  * Statamic's `sites` fieldtype lists every site the user can view. This narrows
- * the picker to the direct children of the site being edited (via
+ * the picker to the direct children of the site selected in the Control Panel's
+ * site selector (via
  * {@see ChildSitesResolver}), so an editor placing a child-site link in the
  * primary navigation can only choose a real child, with no cross-tree leakage.
  * All other behavior (augmentation, indexing) is inherited. Statamic derives the
