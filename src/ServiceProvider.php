@@ -9,6 +9,7 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\YAML;
 use Statamic\Fields\BlueprintRepository;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\MultisiteIdentities\Support\IdentityGlobalSet;
 use UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache;
 
 /**
@@ -72,13 +73,8 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function registerIdentityBlueprint(): void
     {
-        // Read the handle of the identity global set
-        $handle = config('aether-multisite-identities.global_set_handle');
-
-        // Refuse a handle that names no set, saying which setting to fix
-        if (! is_string($handle) || $handle === '') {
-            throw new InvalidArgumentException('aether-multisite-identities.global_set_handle must name a global set; it is '.get_debug_type($handle).'.');
-        }
+        // Read the handle of the identity global set, which refuses one that names no set
+        $handle = IdentityGlobalSet::handle();
 
         // Resolve the blueprint from the add-on's file when the host has none of its own
         app(BlueprintRepository::class)->setFallback(
