@@ -6,6 +6,10 @@ The add-on's settings, read from `config/aether-multisite-identities.php`. Publi
 | `logo_container` | an asset container handle | `logos` | The asset container the site logos are stored in. |
 | `footer_logo_field` | a field handle | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
 
+## Identity blueprint
+
+The add-on serves `resources/blueprints/globals/uams_multisite_settings.yaml` as the blueprint of the global set that `global_set_handle` names. A host's own `resources/blueprints/globals/<handle>.yaml` takes precedence, and saving the set's blueprint in the Control Panel's blueprint editor writes one; delete it to use the add-on's again. The blueprint still imports the host's `uamsweb_common_social` fieldset and its `uamsweb_common_identifiers.gtm_id` field, and keeps the `department_hub` and `post_settings` tabs until their owning add-ons take them over.
+
 ## Example
 
 ```php
@@ -16,3 +20,13 @@ return [
     'footer_logo_field' => 'global_footer_logo',
 ];
 ```
+
+## Site tree
+
+`UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache::snapshot()` returns a `SiteTreeSnapshot` of every configured site: its parent, which is its localization origin in the global set `global_set_handle` names (a site with none is a root), and its `subject`, inherited from the origin when the site stores none. The snapshot answers `descendants()`, `isTier()`, `nearestTier()` and `covered()` for search.
+
+The tree is cached forever under the key `multisite.search-site-tree`, the key the host application used before the move, with a fingerprint of the set's own file and each site's variables file, so an edited file rebuilds it on the next request. A global set save or delete, a variables save or delete, and a Stache clear or warm forget it. `SiteTreeCache` is bound `scoped`, so one request that resolves it from the container reads the cache once.
+
+## Child sites
+
+`UAMSWeb\Aether\MultisiteIdentities\Support\ChildSitesResolver::forSite('<handle>')` returns the handles of a site's direct children, in site order: the sites whose localization of the global set `global_set_handle` names has that site as its origin. The `child_sites` fieldtype is Statamic's `sites` fieldtype limited to the direct children of the site selected in the Control Panel's site selector. It saves what Statamic's `sites` fieldtype saves: the selected handle for a field with `max_items: 1`, as `aether-pages`' `child_site_link` blueprint sets, and the list of handles otherwise. A blueprint field of type `child_sites` loads it without further setup.

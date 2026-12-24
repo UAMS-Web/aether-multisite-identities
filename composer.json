@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-multisite-identities",
     "description": "Per-site identity globals, multisite tree helpers and logo tags for UAMS multisite Statamic installs.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon",
