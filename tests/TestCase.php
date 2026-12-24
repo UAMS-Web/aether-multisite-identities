@@ -83,8 +83,9 @@ abstract class TestCase extends AddonTestCase
     }
 
     /**
-     * Register the fieldtypes and the fieldset namespace of the add-ons this one
-     * requires, after Statamic has booted.
+     * Register the fieldset namespace of `aether-shared`, which this add-on requires,
+     * and the fieldtypes of `aether-fieldtypes`, which `aether-shared` requires,
+     * after Statamic has booted.
      *
      * The identity blueprint reads shared fields as `aether-shared::<fieldset>.<handle>`
      * and uses fieldtypes such as `terms_search_index` that `aether-fieldtypes`

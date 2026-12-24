@@ -40,7 +40,7 @@ A key the host leaves out keeps its default.
 
 ## Identity blueprint
 
-The add-on ships the blueprint of the identity global set, `resources/blueprints/globals/uams_multisite_settings.yaml`, and serves it for the set that `global_set_handle` names. A host that keeps its own `resources/blueprints/globals/<handle>.yaml` overrides it: Statamic reads the host's file first and falls back to the add-on's only when there is none. Delete the host's copy to use the add-on's.
+The add-on ships the blueprint of the identity global set, `resources/blueprints/globals/uams_multisite_settings.yaml`, and serves it for the set that `global_set_handle` names. A host that keeps its own `resources/blueprints/globals/<handle>.yaml` overrides it: Statamic reads the host's file first and falls back to the add-on's only when there is none. Saving the set's blueprint in the Control Panel's blueprint editor writes such a copy, which then hides every later change to the add-on's blueprint. Delete the host's copy to use the add-on's again.
 
 The blueprint imports two fieldsets the host still provides, `uamsweb_common_social` and the `gtm_id` field of `uamsweb_common_identifiers`, until a shared add-on serves them ([UAMS-Web/aether-shared#154](https://github.com/UAMS-Web/aether-shared/issues/154)). Its `department_hub` and `post_settings` tabs stay in this blueprint until the add-ons that own those features take them over.
 

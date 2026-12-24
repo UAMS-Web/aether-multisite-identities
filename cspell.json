@@ -19,7 +19,7 @@
         { "filename": "rector.php", "words": ["uamswp"] },
         // Names that cannot be reworded: `uamsweb` is the prefix of the shared fieldset handles
         // (`uamsweb_common_*`), `fieldsets` is Statamic's term and directory for them, and `noindex` is
-        // the robots directive the identity blueprint's `discourage_indexing` field emits. The
+        // the robots directive a host emits when the identity blueprint's `discourage_indexing` is on. The
         // blueprint file is a byte copy of the host's (#5).
         {
             "filename": "{README.md,docs/wiki/Reference.md,resources/blueprints/**,tests/**}",

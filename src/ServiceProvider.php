@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\MultisiteIdentities;
 
+use InvalidArgumentException;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\YAML;
 use Statamic\Fields\BlueprintRepository;
@@ -55,11 +56,18 @@ class ServiceProvider extends AddonServiceProvider
      *
      * It is registered as a fallback, so a host's own
      * `resources/blueprints/globals/<handle>.yaml` still takes precedence.
+     *
+     * @throws InvalidArgumentException When `global_set_handle` is not a non-empty string.
      */
     public function registerIdentityBlueprint(): void
     {
         // Read the handle of the identity global set
-        $handle = config()->string('aether-multisite-identities.global_set_handle');
+        $handle = config('aether-multisite-identities.global_set_handle');
+
+        // Refuse a handle that names no set, saying which setting to fix
+        if (! is_string($handle) || $handle === '') {
+            throw new InvalidArgumentException('aether-multisite-identities.global_set_handle must name a global set; it is '.get_debug_type($handle).'.');
+        }
 
         // Resolve the blueprint from the add-on's file when the host has none of its own
         app(BlueprintRepository::class)->setFallback(

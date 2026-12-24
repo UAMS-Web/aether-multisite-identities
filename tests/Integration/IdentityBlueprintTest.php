@@ -83,6 +83,18 @@ it('serves the blueprint under the handle the config names', function (): void {
     expect(Blueprint::find('globals.site_identity')?->tabs()->keys()->first())->toBe('template');
 });
 
+it('refuses a global set handle that names no set, naming the setting', function (mixed $handle): void {
+    // Point the config at a value that names no set
+    config()->set('aether-multisite-identities.global_set_handle', $handle);
+
+    // Expect registration to fail with the setting's name
+    expect(fn () => new ServiceProvider(app())->registerIdentityBlueprint())
+        ->toThrow(InvalidArgumentException::class, 'aether-multisite-identities.global_set_handle must name a global set');
+})->with([
+    'unset' => [null],
+    'empty' => [''],
+]);
+
 it('gives way to a blueprint the host keeps in its own blueprints directory', function (): void {
     // Write a host copy into a directory of this test's own
     $directory = sys_get_temp_dir().'/aether-multisite-identities-'.uniqid();
