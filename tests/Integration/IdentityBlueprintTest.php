@@ -91,8 +91,8 @@ it('refuses a global set handle that names no set, naming the setting', function
     $message = null;
     try {
         new ServiceProvider(app())->registerIdentityBlueprint();
-    } catch (InvalidArgumentException $exception) {
-        $message = $exception->getMessage();
+    } catch (InvalidArgumentException $invalidArgumentException) {
+        $message = $invalidArgumentException->getMessage();
     }
 
     // Expect the whole message: the setting's name and the type it holds
