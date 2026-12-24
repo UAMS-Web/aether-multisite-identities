@@ -9,11 +9,14 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Globals\Variables;
 use Statamic\Sites\Site as SiteObject;
+use UAMSWeb\Aether\MultisiteIdentities\Commands\AuditDepartmentHubSites;
 use UAMSWeb\Aether\MultisiteIdentities\Support\DepartmentHubAudit;
 
 use function Pest\Laravel\artisan;
 
 uses(MockeryPHPUnitIntegration::class);
+
+covers(AuditDepartmentHubSites::class, DepartmentHubAudit::class);
 
 /**
  * Coverage for the `multisite:audit-department-hubs` command (UAMS-Web/uams-statamic-archive#1556),
@@ -104,7 +107,7 @@ it('fails and lists each hub site missing a schema_subject, in site order', func
         ->doesntExpectOutputToContain('  - not_a_hub')
         ->assertExitCode(1);
 
-    expect(app(DepartmentHubAudit::class)->hubSitesMissingSchemaSubject())->toBe(['broken_hub', 'also_broken']);
+    expect(app(DepartmentHubAudit::class)->hubs())->toBe(['complete_hub' => true, 'broken_hub' => false, 'also_broken' => false]);
 });
 
 it('exits zero and says so when no site is a hub', function (array $sites): void {
@@ -124,7 +127,7 @@ it('exits zero and says so when no site is a hub', function (array $sites): void
 it('reads a stored entries value as empty only when it holds no id', function (mixed $stored, bool $empty): void {
     hubAuditMockGlobals(['hub' => [['org-1'], $stored]]);
 
-    expect(app(DepartmentHubAudit::class)->hubSitesMissingSchemaSubject())->toBe($empty ? ['hub'] : []);
+    expect(app(DepartmentHubAudit::class)->hubs())->toBe(['hub' => ! $empty]);
 })->with([
     'a one-item list' => [['subject-1'], false],
     'a bare id' => ['subject-1', false],
@@ -142,7 +145,7 @@ it('reads a stored entries value as empty only when it holds no id', function (m
 it('treats the organization the same way when deciding a site is a hub', function (mixed $stored, bool $hub): void {
     hubAuditMockGlobals(['site' => [$stored, null]]);
 
-    expect(app(DepartmentHubAudit::class)->hubSites())->toBe($hub ? ['site'] : []);
+    expect(app(DepartmentHubAudit::class)->hubs())->toBe($hub ? ['site' => false] : []);
 })->with([
     'a one-item list' => [['org-1'], true],
     'a bare id' => ['org-1', true],
@@ -151,13 +154,17 @@ it('treats the organization the same way when deciding a site is a hub', functio
     'a list led by an empty string' => [[''], false],
 ]);
 
-it('finds no hub when the global set is missing', function (): void {
-    GlobalSet::shouldReceive('find')->with('uams_multisite_settings')->andReturnNull();
-    $site = Mockery::mock(SiteObject::class);
-    $site->shouldReceive('handle')->andReturn('hub');
-    Site::shouldReceive('all')->andReturn(collect([$site]));
+it('fails, naming the set, when the global set the config names does not exist', function (): void {
+    // Name a set that does not exist
+    config()->set('aether-multisite-identities.global_set_handle', 'missing_set');
+    GlobalSet::shouldReceive('find')->with('missing_set')->andReturnNull();
+    Site::shouldReceive('all')->never();
 
-    expect(app(DepartmentHubAudit::class)->hubSites())->toBe([]);
+    // Expect a configuration failure, not an empty audit
+    runHubAudit()
+        ->expectsOutputToContain('The global set "missing_set" that aether-multisite-identities.global_set_handle names does not exist.')
+        ->doesntExpectOutputToContain('nothing to audit')
+        ->assertExitCode(1);
 });
 
 it('finds no hub, without a warning, when the site list is not iterable', function (): void {
@@ -166,7 +173,7 @@ it('finds no hub, without a warning, when the site list is not iterable', functi
     GlobalSet::shouldReceive('find')->with('uams_multisite_settings')->andReturn($set);
     Site::shouldReceive('all')->andReturnNull();
 
-    expect(app(DepartmentHubAudit::class)->hubSites())->toBe([]);
+    expect(app(DepartmentHubAudit::class)->hubs())->toBe([]);
 });
 
 it('skips a site whose handle is not a string, and keeps walking', function (): void {
@@ -183,14 +190,14 @@ it('skips a site whose handle is not a string, and keeps walking', function (): 
     $set->shouldReceive('in')->once()->with('hub')->andReturn($variables);
     GlobalSet::shouldReceive('find')->with('uams_multisite_settings')->andReturn($set);
 
-    expect(app(DepartmentHubAudit::class)->hubSitesMissingSchemaSubject())->toBe(['hub']);
+    expect(app(DepartmentHubAudit::class)->hubs())->toBe(['hub' => false]);
 });
 
 it('reads the global set the config names', function (): void {
     config()->set('aether-multisite-identities.global_set_handle', 'site_identity');
     hubAuditMockGlobals(['hub' => [['org-1'], null]], setHandle: 'site_identity');
 
-    expect(app(DepartmentHubAudit::class)->hubSitesMissingSchemaSubject())->toBe(['hub']);
+    expect(app(DepartmentHubAudit::class)->hubs())->toBe(['hub' => false]);
 });
 
 it('refuses a global set handle that names no set, naming the setting', function (mixed $handle, string $type): void {
@@ -200,7 +207,7 @@ it('refuses a global set handle that names no set, naming the setting', function
     // Audit, keeping the message of the error it throws
     $message = null;
     try {
-        app(DepartmentHubAudit::class)->hubSites();
+        app(DepartmentHubAudit::class)->hubs();
     } catch (InvalidArgumentException $invalidArgumentException) {
         $message = $invalidArgumentException->getMessage();
     }

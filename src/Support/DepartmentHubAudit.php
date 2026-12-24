@@ -24,37 +24,22 @@ use Statamic\Sites\Site as SiteObject;
 final class DepartmentHubAudit
 {
     /**
-     * The handles of every hub site, in site order.
+     * Each hub site's handle, in site order, with whether it stores a `schema_subject`.
      *
-     * @return list<string>
+     * @return array<string, bool>|null Null when the global set `global_set_handle` names does not exist.
      */
-    public function hubSites(): array
+    public function hubs(): ?array
     {
-        return array_keys($this->hubs());
-    }
-
-    /**
-     * The handles of the hub sites whose `schema_subject` is empty, in site order.
-     *
-     * @return list<string>
-     */
-    public function hubSitesMissingSchemaSubject(): array
-    {
-        return array_keys(array_filter($this->hubs(), fn (bool $complete): bool => ! $complete));
-    }
-
-    /**
-     * Each hub site's handle, with whether it stores a `schema_subject`.
-     *
-     * @return array<string, bool>
-     */
-    private function hubs(): array
-    {
-        $hubs = [];
         $set = GlobalSet::find($this->globalSetHandle());
+
+        if ($set === null) {
+            return null;
+        }
+
+        $hubs = [];
         $sites = Site::all();
 
-        if ($set === null || ! is_iterable($sites)) {
+        if (! is_iterable($sites)) {
             return $hubs;
         }
 
@@ -99,7 +84,7 @@ final class DepartmentHubAudit
     /**
      * The handle of the identity global set, from the add-on's config.
      */
-    private function globalSetHandle(): string
+    public function globalSetHandle(): string
     {
         $handle = config('aether-multisite-identities.global_set_handle');
 
