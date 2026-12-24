@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\AddonTemplate\Tests;
+namespace UAMSWeb\Aether\MultisiteIdentities\Tests;
 
 use Illuminate\Foundation\Application;
 use Statamic\Testing\AddonTestCase;
-use UAMSWeb\AddonTemplate\ServiceProvider;
+use UAMSWeb\Aether\MultisiteIdentities\ServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
