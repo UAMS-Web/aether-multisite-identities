@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\MultisiteIdentities\Tests;
 
 use Illuminate\Foundation\Application;
+use ReflectionClass;
+use Statamic\Facades\Fieldset;
+use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Identifier;
 use UAMSWeb\Aether\MultisiteIdentities\ServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -74,6 +79,35 @@ abstract class TestCase extends AddonTestCase
         $path = self::outpostCachePath($_SERVER['TEST_TOKEN'] ?? null);
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
+        }
+    }
+
+    /**
+     * Register the fieldtypes and the fieldset namespace of the add-ons this one
+     * requires, after Statamic has booted.
+     *
+     * The identity blueprint reads shared fields as `aether-shared::<fieldset>.<handle>`
+     * and uses fieldtypes such as `terms_search_index` that `aether-fieldtypes`
+     * provides. A host registers both through Statamic's add-on discovery, which
+     * Testbench does not extend to the dependencies of the package under test, so
+     * they are registered here from each dependency's own folders.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Serve the `aether-shared` fieldsets under their namespace, from the installed package
+        $shared = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
+        Fieldset::addNamespace('aether-shared', "{$shared}/resources/fieldsets");
+
+        // Register each concrete fieldtype class `aether-fieldtypes` ships
+        $folder = dirname((string) new ReflectionClass(Identifier::class)->getFileName());
+        foreach (glob("{$folder}/*.php") ?: [] as $file) {
+            $class = 'UAMSWeb\\Aether\\Fieldtypes\\Fieldtypes\\'.basename($file, '.php');
+            if (is_subclass_of($class, Fieldtype::class) && ! new ReflectionClass($class)->isAbstract()) {
+                $class::register();
+            }
         }
     }
 

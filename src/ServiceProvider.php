@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\MultisiteIdentities;
 
+use Statamic\Facades\Blueprint;
+use Statamic\Facades\YAML;
+use Statamic\Fields\BlueprintRepository;
 use Statamic\Providers\AddonServiceProvider;
 
 /**
@@ -42,6 +45,36 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        // Serve the identity globals blueprint for the configured set
+        $this->registerIdentityBlueprint();
+    }
+
+    /**
+     * Serve the add-on's identity globals blueprint as the blueprint of the
+     * global set that `global_set_handle` names.
+     *
+     * It is registered as a fallback, so a host's own
+     * `resources/blueprints/globals/<handle>.yaml` still takes precedence.
+     */
+    public function registerIdentityBlueprint(): void
+    {
+        // Read the handle of the identity global set
+        $handle = config()->string('aether-multisite-identities.global_set_handle');
+
+        // Resolve the blueprint from the add-on's file when the host has none of its own
+        app(BlueprintRepository::class)->setFallback(
+            'globals.'.$handle,
+            fn () => Blueprint::make()->setContents(YAML::file(self::identityBlueprintPath())->parse()),
+        );
+    }
+
+    /**
+     * The path of the add-on's identity globals blueprint.
+     *
+     * @return string The absolute path of `uams_multisite_settings.yaml`.
+     */
+    public static function identityBlueprintPath(): string
+    {
+        return __DIR__.'/../resources/blueprints/globals/uams_multisite_settings.yaml';
     }
 }

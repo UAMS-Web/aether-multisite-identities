@@ -74,13 +74,13 @@ it('carries none of the three checks as a job of its own in ci.yml', function ()
         ->and($workflow)->not->toContain('check-mutation-instrument.php');
 });
 
-it('passes mutate: false and mutate-ignore: true in the ci.yml call until the add-on has code a mutator changes', function (): void {
+it('leaves the mutation pass on in the ci.yml call now that src/ has code a mutator changes', function (): void {
     // Read the workflow, so a change to the call there fails here
     $workflow = (string) file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');
 
-    // Expect the call to turn the mutation pass off and keep the annotation audit on
-    expect($workflow)->toContain('mutate: false')
-        ->and($workflow)->toContain('mutate-ignore: true');
+    // Expect no input that switches the mutation pass off, and the paths it mutates
+    expect($workflow)->not->toContain('mutate: false')
+        ->and($workflow)->toContain('mutate-paths: src');
 });
 
 it('links the files it points readers to, and they exist', function (): void {

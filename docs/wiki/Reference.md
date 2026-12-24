@@ -6,6 +6,10 @@ The add-on's settings, read from `config/aether-multisite-identities.php`. Publi
 | `logo_container` | an asset container handle | `logos` | The asset container the site logos are stored in. |
 | `footer_logo_field` | a field handle | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
 
+## Identity blueprint
+
+The add-on serves `resources/blueprints/globals/uams_multisite_settings.yaml` as the blueprint of the global set that `global_set_handle` names. A host's own `resources/blueprints/globals/<handle>.yaml` takes precedence; delete it to use the add-on's. The blueprint still imports the host's `uamsweb_common_social` fieldset and its `uamsweb_common_identifiers.gtm_id` field, and keeps the `department_hub` and `post_settings` tabs until their owning add-ons take them over.
+
 ## Example
 
 ```php
