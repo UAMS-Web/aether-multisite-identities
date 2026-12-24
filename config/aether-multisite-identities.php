@@ -4,27 +4,31 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| Add-on configuration
+| Aether Multisite Identities configuration
 |--------------------------------------------------------------------------
 |
 | Statamic merges this file into the application's config under the add-on's
-| handle (the package name without its vendor: `aether-multisite-identities`), so
-| `config('aether-multisite-identities.some_key')` reads it. The host publishes it
-| to its own `config/` directory with:
+| handle, so `config('aether-multisite-identities.global_set_handle')` reads
+| it. The host publishes it to its own `config/` directory with:
 |
 |     php artisan vendor:publish --tag=aether-multisite-identities-config
 |
-| Rename this file to `config/<handle>.php` when the package is renamed. Delete
-| it, and the config test in `tests/Integration/ServiceProviderTest.php`, if the
-| add-on has no settings.
-|
-| Give every setting a comment saying what it does and which values it takes,
-| and a default that is safe to leave unset.
+| A key the host leaves out keeps the default below.
 |
 */
 
 return [
 
-    // 'some_key' => 'default',
+    // The handle of the global set that holds each site's identity. Any global
+    // set handle; the add-on reads every identity value from this one set.
+    'global_set_handle' => 'uams_multisite_settings',
+
+    // The handle of the asset container the site logos are stored in. Any asset
+    // container handle.
+    'logo_container' => 'logos',
+
+    // The handle of the field on the identity global set that holds the footer
+    // logo. Any field handle in that set's blueprint.
+    'footer_logo_field' => 'global_footer_logo',
 
 ];

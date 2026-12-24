@@ -23,3 +23,12 @@ it('publishes its config file under the tag the README names', function (): void
     expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-multisite-identities.php')])
         ->and(array_values($paths))->toBe([config_path('aether-multisite-identities.php')]);
 });
+
+it('reads each config default when the host overrides nothing', function (string $key, string $default): void {
+    // Expect the merged config to carry the package default
+    expect(config('aether-multisite-identities.'.$key))->toBe($default);
+})->with([
+    'the identity global set' => ['global_set_handle', 'uams_multisite_settings'],
+    'the logo asset container' => ['logo_container', 'logos'],
+    'the footer logo field' => ['footer_logo_field', 'global_footer_logo'],
+]);

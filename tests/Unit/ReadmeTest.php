@@ -91,3 +91,8 @@ it('links the files it points readers to, and they exist', function (): void {
             ->and(dirname(__DIR__, 2).'/'.$path)->toBeFile();
     }
 });
+
+it('documents the tag the config file publishes under', function (): void {
+    // Expect the README to give the vendor:publish command with the provider's config tag
+    expect(readmeText())->toContain('php artisan vendor:publish --tag=aether-multisite-identities-config');
+});

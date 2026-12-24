@@ -22,6 +22,22 @@ For local development, [connect the checkout to a Statamic host](docs/DEVELOPMEN
 composer require uams-web/aether-multisite-identities:@dev
 ```
 
+## Configuration
+
+Publish the configuration file to the host's `config/` directory:
+
+```bash
+php artisan vendor:publish --tag=aether-multisite-identities-config
+```
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `global_set_handle` | `uams_multisite_settings` | The global set that holds each site's identity. |
+| `logo_container` | `logos` | The asset container the site logos are stored in. |
+| `footer_logo_field` | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
+
+A key the host leaves out keeps its default.
+
 ## Development
 
 Run `composer install`, then `npm ci`. Run `composer ci` and `npm run test:scripts` to check the package. The [submission checklist](docs/SUBMISSION.md) covers release and publication.
