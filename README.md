@@ -44,6 +44,12 @@ The add-on ships the blueprint of the identity global set, `resources/blueprints
 
 The blueprint imports two fieldsets the host still provides, `uamsweb_common_social` and the `gtm_id` field of `uamsweb_common_identifiers`, until a shared add-on serves them ([UAMS-Web/aether-shared#154](https://github.com/UAMS-Web/aether-shared/issues/154)). Its `department_hub` and `post_settings` tabs stay in this blueprint until the add-ons that own those features take them over.
 
+## Site tree
+
+`UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache::snapshot()` returns a `SiteTreeSnapshot` of every configured site: its parent, which is its localization origin in the global set `global_set_handle` names (a site with none is a root), and its `subject`, inherited from the origin when the site stores none. The snapshot answers `descendants()`, `isTier()`, `nearestTier()` and `covered()` for search.
+
+The tree is cached forever under the key `multisite.search-site-tree`, the key the host application used before the move, with a fingerprint of the set's own file and each site's variables file, so an edited file rebuilds it on the next request. A global set save or delete, a variables save or delete, and a Stache clear or warm forget it. `SiteTreeCache` is bound `scoped`, so one request reads the cache once.
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
