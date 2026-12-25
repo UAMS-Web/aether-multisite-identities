@@ -74,19 +74,19 @@ it('prefers the nearer ancestor when several own logos', function (): void {
     // child (no) -> parent (yes) -> grandparent (yes): the nearer parent wins
     $grandparent = fakeFooterVars('default', true, null);
     $parent = fakeFooterVars('health', true, $grandparent);
-    $child = fakeFooterVars('health_nicu', false, $parent);
+    $child = fakeFooterVars('health_neonatal', false, $parent);
     fakeFooterGlobalSet($child);
 
-    expect(new FooterLogoResolver()->resolveOwnerHandle('health_nicu'))->toBe('health');
+    expect(new FooterLogoResolver()->resolveOwnerHandle('health_neonatal'))->toBe('health');
 });
 
 it('falls back to the top-most ancestor when no site owns a logo', function (): void {
     $grandparent = fakeFooterVars('default', false, null);
     $parent = fakeFooterVars('health', false, $grandparent);
-    $child = fakeFooterVars('health_nicu', false, $parent);
+    $child = fakeFooterVars('health_neonatal', false, $parent);
     fakeFooterGlobalSet($child);
 
-    expect(new FooterLogoResolver()->resolveOwnerHandle('health_nicu'))->toBe('default');
+    expect(new FooterLogoResolver()->resolveOwnerHandle('health_neonatal'))->toBe('default');
 });
 
 it('treats a present-but-empty logo value as not owned', function (): void {
@@ -110,7 +110,7 @@ it('returns the current site when the global set is missing', function (): void 
 it('returns the current site when it has no localization', function (): void {
     fakeFooterGlobalSet(null);
 
-    expect(new FooterLogoResolver()->resolveOwnerHandle('unlocalized'))->toBe('unlocalized');
+    expect(new FooterLogoResolver()->resolveOwnerHandle('no_localization'))->toBe('no_localization');
 });
 
 it('treats non-collection own-data as not owned', function (): void {
@@ -118,12 +118,12 @@ it('treats non-collection own-data as not owned', function (): void {
     // so resolution continues up the chain
     /** @var Variables&MockInterface $current */
     $current = Mockery::mock(Variables::class);
-    $current->shouldReceive('locale')->andReturn('health_nicu');
+    $current->shouldReceive('locale')->andReturn('health_neonatal');
     $current->shouldReceive('data')->andReturn(['global_footer_logo' => 'x']);
     $current->shouldReceive('origin')->andReturn(fakeFooterVars('health', true, null));
     fakeFooterGlobalSet($current);
 
-    expect(new FooterLogoResolver()->resolveOwnerHandle('health_nicu'))->toBe('health');
+    expect(new FooterLogoResolver()->resolveOwnerHandle('health_neonatal'))->toBe('health');
 });
 
 it('yields an empty handle for a logo owner with a non-string locale', function (): void {
@@ -144,8 +144,8 @@ it('reads the set and footer logo field the config names', function (): void {
     // The parent owns a logo under the default field name only, so it must not count
     $grandparent = fakeFooterVars('default', true, null, 'colophon');
     $parent = fakeFooterVars('health', true, $grandparent);
-    $child = fakeFooterVars('health_nicu', false, $parent, 'colophon');
+    $child = fakeFooterVars('health_neonatal', false, $parent, 'colophon');
     fakeFooterGlobalSet($child, 'site_identity');
 
-    expect(new FooterLogoResolver()->resolveOwnerHandle('health_nicu'))->toBe('default');
+    expect(new FooterLogoResolver()->resolveOwnerHandle('health_neonatal'))->toBe('default');
 });

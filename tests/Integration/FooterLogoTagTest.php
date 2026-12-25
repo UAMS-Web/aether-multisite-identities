@@ -88,20 +88,27 @@ it('stringifies scalar site accessors and blanks non-scalars', function (): void
 it('renders the owner link and text the way the footer contact partial reads them', function (): void {
     /** @var SiteObject $current */
     $current = Site::current();
-    $handle = (string) $current->handle();
+    /** @var string $handle */
+    $handle = $current->handle();
+    /** @var string $link */
+    $link = $current->absoluteUrl();
+    /** @var string $name */
+    $name = $current->name();
     footerLogoResolverReturning($handle, $handle);
 
     // The partial's own assignments: the tag's result, then its link and text
     $template = '{{ $footer_logo = {footer_logo} }}{{ $footer_logo:handle }}|{{ $footer_logo:link }}|{{ $footer_logo:text }}';
 
     expect((string) Antlers::parse($template, [], true))
-        ->toBe($handle.'|'.$current->absoluteUrl().'|'.$current->name());
+        ->toBe($handle.'|'.$link.'|'.$name);
 });
 
 it('falls back to the current site when the resolved handle is not a configured site', function (): void {
     /** @var SiteObject $current */
     $current = Site::current();
-    footerLogoResolverReturning((string) $current->handle(), 'definitely_not_a_site_xyz');
+    /** @var string $handle */
+    $handle = $current->handle();
+    footerLogoResolverReturning($handle, 'definitely_not_a_site_xyz');
 
-    expect((string) Antlers::parse('{{ footer_logo }}{{ handle }}{{ /footer_logo }}', [], true))->toBe($current->handle());
+    expect((string) Antlers::parse('{{ footer_logo }}{{ handle }}{{ /footer_logo }}', [], true))->toBe($handle);
 });
