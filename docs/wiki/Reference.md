@@ -102,7 +102,7 @@ From `tests/Integration/LogoRasterFallbackTagTest.php`.
 
 ## Child sites
 
-The `child_sites` fieldtype is Statamic's `sites` fieldtype limited to the direct children of the site selected in the Control Panel's site selector. It saves what Statamic's `sites` fieldtype saves: the selected handle for a field with `max_items: 1`, as `aether-pages`' `child_site_link` blueprint sets, and the list of handles otherwise. A blueprint field of type `child_sites` loads it without further setup.
+The `child_sites` fieldtype is Statamic's `sites` fieldtype limited to the direct children of the site being edited: the localization open in the editor, which the Control Panel's relationship selector sends as `site`. The site selector at the top of the Control Panel does not change the choice; editing the `health` localization offers `health`'s children whichever site the selector shows. When the request names no configured site the picker offers nothing, rather than another site's children. It saves what Statamic's `sites` fieldtype saves: the selected handle for a field with `max_items: 1`, as `aether-pages`' `child_site_link` blueprint sets, and the list of handles otherwise. A blueprint field of type `child_sites` loads it without further setup.
 
 From PHP, `app(\UAMSWeb\Aether\MultisiteIdentities\Support\ChildSitesResolver::class)->forSite('<handle>')` returns the handles of a site's direct children, in site order: the sites whose localization of the global set `global_set_handle` names has that site as its origin.
 

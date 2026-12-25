@@ -51,7 +51,7 @@ A key the host leaves out keeps its default.
 | Tag | [`{{ get_schema_logo_urls site="<site>" }}`](docs/wiki/Reference.md#schema-logo-urls) | A JSON array of a site's logo URLs for a schema object's `logo`. |
 | Tag | [`{{ logo_raster_fallback :asset="<field>" height="<px>" }}`](docs/wiki/Reference.md#brand-logo-raster-fallback) | A cached PNG of an SVG logo for the `<img>` fallback of a `<picture>`. |
 | Command | [`php artisan multisite:audit-department-hubs`](docs/wiki/Reference.md#department-hub-audit) | Lists the Departmental News Hub sites with no `schema_subject`, exiting `1` when there are any. |
-| Fieldtype | [`child_sites`](docs/wiki/Reference.md#child-sites) | Statamic's `sites` fieldtype limited to the selected site's direct children. |
+| Fieldtype | [`child_sites`](docs/wiki/Reference.md#child-sites) | Statamic's `sites` fieldtype limited to the edited site's direct children. |
 | Blueprint | [`uams_multisite_settings`](docs/wiki/Identity-global-set.md) | The identity global set's blueprint, served for the set `global_set_handle` names. |
 
 The PHP entry points, `SiteTreeCache` and `ChildSitesResolver`, are on the [reference](docs/wiki/Reference.md#site-tree) page.

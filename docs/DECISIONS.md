@@ -75,3 +75,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Deleting the template's entries: they explain files this repository still carries, such as the wiki currency skip in `publish-wiki.yml`.
 
 **Companion.** #1.
+
+## 2026-12-25: The `child_sites` picker follows the edited site (#26)
+
+**Decision.** The `child_sites` fieldtype offers the direct children of the site being edited, the `site` parameter the Control Panel's relationship selector sends with its index request, and offers nothing when that parameter names no configured site. It no longer reads `Site::selected()`.
+
+**Why.** A Control Panel run on `statamic/cms` 6.45 showed the selector sending the edited localization (`site=health` while the site selector showed `default`), and the old picker then offered `default`'s child. `footer_logo` and `get_global` also anchor on the site being rendered and walk the origin chain, and an empty list is visible where a wrong one is not.
+
+**Rejected.** Falling back to `Site::selected()` when the parameter is missing, which brings the cross-tree choice back whenever it is. Keeping the selector's site, which offers another tree's children whenever the selector and the edited localization differ.
+
+**Companion.** #26.
