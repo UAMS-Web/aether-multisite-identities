@@ -27,6 +27,10 @@ return [
     // container handle.
     'logo_container' => 'logos',
 
+    // The handle of the field on the identity global set that holds the header
+    // logo. Any field handle in that set's blueprint.
+    'header_logo_field' => 'global_header_logo',
+
     // The handle of the field on the identity global set that holds the footer
     // logo. Any field handle in that set's blueprint.
     'footer_logo_field' => 'global_footer_logo',

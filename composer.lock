@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7355a6ffc358c97af1c2d49c1afda4fc",
+    "content-hash": "2457945038bdb4038eb890157cf3b1a8",
     "packages": [
         {
             "name": "ajthinking/archetype",
@@ -14667,6 +14667,82 @@
             "time": "2026-02-17T17:25:14+00:00"
         },
         {
+            "name": "uams-web/aether-form-settings",
+            "version": "v0.7.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-form-settings.git",
+                "reference": "111b95ff3fdcd7f4bc9900288c10d34a6159cdc4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-form-settings/zipball/111b95ff3fdcd7f4bc9900288c10d34a6159cdc4",
+                "reference": "111b95ff3fdcd7f4bc9900288c10d34a6159cdc4",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "statamic/cms": "^6.43.2"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "driftingly/rector-laravel": "^2.6",
+                "larastan/larastan": "^3.13",
+                "laravel/pint": "^1.32",
+                "orchestra/pest-plugin-testbench": "^5.1",
+                "orchestra/testbench": "^11.3",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "phpstan/phpstan-mockery": "2.0.1",
+                "rector/rector": "^2.7",
+                "uams-web/patches-orchestra-testbench-core": "^1.3",
+                "uams-web/patches-pest-plugin-mutate": "^1.4"
+            },
+            "type": "statamic-addon",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "UAMSWeb\\Aether\\Forms\\Settings\\ServiceProvider"
+                    ]
+                },
+                "statamic": {
+                    "name": "Aether Form Settings",
+                    "description": "Notification routing and conditions, confirmations, submission restrictions, and quiz and survey scoring for Statamic forms."
+                },
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\Forms\\Settings\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "Control Panel form settings for Statamic: notification routing and conditions, confirmations, submission restrictions, and quiz and survey scoring, each behind its own switch.",
+            "homepage": "https://github.com/UAMS-Web/aether-form-settings",
+            "keywords": [
+                "statamic",
+                "statamic-addon"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-form-settings/issues",
+                "source": "https://github.com/UAMS-Web/aether-form-settings"
+            },
+            "time": "2026-12-25T01:28:28+00:00",
+            "published-time": "2026-12-25T01:33:57+00:00"
+        },
+        {
             "name": "uams-web/patches-orchestra-testbench-core",
             "version": "v1.3.0",
             "source": {
@@ -14830,5 +14906,5 @@
     "platform-overrides": {
         "php": "8.4.27"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

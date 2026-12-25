@@ -4,6 +4,7 @@ The add-on's settings, read from `config/aether-multisite-identities.php`. Publi
 | --- | --- | --- | --- |
 | `global_set_handle` | a global set handle | `uams_multisite_settings` | The global set that holds each site's identity. |
 | `logo_container` | an asset container handle | `logos` | The asset container the site logos are stored in. |
+| `header_logo_field` | a field handle | `global_header_logo` | The field on the identity global set that holds the header logo. |
 | `footer_logo_field` | a field handle | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
 | `logo_raster_cache_directory` | a directory under the web root | `img/brand-raster` | Where the brand logo raster fallback caches its PNGs, and the URL path they are served from. |
 | `logo_raster_height` | a positive integer | `50` | The height in pixels of a rasterized brand logo when the tag names none. |
@@ -19,6 +20,7 @@ The add-on serves `resources/blueprints/globals/uams_multisite_settings.yaml` as
 return [
     'global_set_handle' => 'uams_multisite_settings',
     'logo_container' => 'logos',
+    'header_logo_field' => 'global_header_logo',
     'footer_logo_field' => 'global_footer_logo',
     'logo_raster_cache_directory' => 'img/brand-raster',
     'logo_raster_height' => 50,
@@ -38,6 +40,10 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Department hub audit
 
 `php artisan multisite:audit-department-hubs` reports the Departmental News Hub sites whose `schema_subject` is empty. A site is a hub when its own localization of the global set `global_set_handle` names stores a `department_organization`. The command exits `1` and lists each hub site that has no `schema_subject`, so it can gate a pre-launch check. It also exits `1`, naming the set, when the global set `global_set_handle` names does not exist. It exits `0` when every hub site has one, and when no site is a hub, which it says.
+
+## Schema logo URLs
+
+`{{ get_schema_logo_urls }}` and `{{ get_schema_logo_urls site="<handle>" }}` return the site's logo URLs as a JSON array for a schema object's `logo`: the header and footer logos for a `root` site, the footer logo for a `major_entity` or `sub_entity` site, and `[]` for any other site or when nothing resolves. Paths are looked up in `logo_container`; missing assets, empty URLs and repeats are dropped, keeping the first.
 
 ## Brand logo raster fallback
 
