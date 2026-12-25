@@ -48,7 +48,7 @@ it('keeps one brand logo rasterizer, caching under the web root at the configure
     // Resolving it builds no Imagick driver, so this holds on a PHP without the extension too
     $rasterizer = app(BrandLogoRasterizer::class);
 
-    $read = fn (string $property): mixed => (new ReflectionProperty(BrandLogoRasterizer::class, $property))->getValue($rasterizer);
+    $read = fn (string $property): mixed => new ReflectionProperty(BrandLogoRasterizer::class, $property)->getValue($rasterizer);
 
     /** @var FilesystemAdapter $disk */
     $disk = $read('disk');

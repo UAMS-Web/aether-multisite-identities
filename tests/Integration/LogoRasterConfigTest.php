@@ -11,7 +11,7 @@ covers(LogoRasterConfig::class);
  *
  * @command  vendor/bin/pest tests/Integration/LogoRasterConfigTest.php
  */
-it('reads the cache directory the config names, defaulting to the host\'s img/brand-raster', function (): void {
+it("reads the cache directory the config names, defaulting to the host's img/brand-raster", function (): void {
     expect(LogoRasterConfig::cacheDirectory())->toBe('img/brand-raster');
 
     config()->set('aether-multisite-identities.logo_raster_cache_directory', 'static/logos');

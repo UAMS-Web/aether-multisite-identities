@@ -63,7 +63,7 @@ it('clamps a non-positive height to one pixel', function (): void {
 
 it('builds no driver until it rasterizes, so a host without Imagick can still resolve it', function (): void {
     // The Imagick driver refuses to construct without the extension, so it must not be built here
-    $manager = (new ReflectionProperty(SvgRasterizer::class, 'imageManager'))->getValue(SvgRasterizer::imagick());
+    $manager = new ReflectionProperty(SvgRasterizer::class, 'imageManager')->getValue(SvgRasterizer::imagick());
 
     expect($manager)->toBeNull();
 });
@@ -74,7 +74,7 @@ it('reuses the image manager it was given', function (): void {
     $manager = Mockery::mock(ImageManagerInterface::class);
     $manager->shouldReceive('decodeBinary')->once()->with('<svg/>')->andThrow(new RuntimeException('decode failed'));
 
-    expect(fn (): string => (new SvgRasterizer($manager))->toPng('<svg/>', 50))
+    expect(fn (): string => new SvgRasterizer($manager)->toPng('<svg/>', 50))
         ->toThrow(RuntimeException::class, 'decode failed');
 });
 
