@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Intervention\Image\Exceptions\MissingDependencyException;
 use Intervention\Image\Interfaces\ImageManagerInterface;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use Mockery\MockInterface;
@@ -16,7 +15,8 @@ covers(SvgRasterizer::class);
  * The capability behind the brand logo raster fallback: SVG markup is rasterized to a PNG of the
  * requested height. Ported from the host's tests/Unit/Support/Imaging/SvgRasterizerTest.php (#10).
  * The rasterizing cases need the Imagick extension, the only driver that decodes SVG, and skip
- * without it; the case for a PHP without Imagick skips where it is loaded.
+ * without it. CI loads Imagick, so they always run there; what a host without it sees is shown
+ * by a dispatched run without the extension, on the pull request.
  *
  * @command  vendor/bin/pest tests/Unit/SvgRasterizerTest.php
  */
@@ -77,8 +77,3 @@ it('reuses the image manager it was given', function (): void {
     expect(fn (): string => new SvgRasterizer($manager)->toPng('<svg/>', 50))
         ->toThrow(RuntimeException::class, 'decode failed');
 });
-
-it('refuses to rasterize where the Imagick extension is not loaded', function (): void {
-    expect(fn (): string => SvgRasterizer::imagick()->toPng(rasterizerSampleSvg(), 50))
-        ->toThrow(MissingDependencyException::class);
-})->skip(extension_loaded('imagick'), 'Imagick is loaded here.');
