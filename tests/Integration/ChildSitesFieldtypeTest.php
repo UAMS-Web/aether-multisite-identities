@@ -10,7 +10,6 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Site;
 use Statamic\Facades\User;
 use Statamic\Fields\Field;
-use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\MultisiteIdentities\Fieldtypes\ChildSites;
 use UAMSWeb\Aether\MultisiteIdentities\Support\ChildSitesResolver;
 
@@ -43,8 +42,31 @@ function childSitesConfigureSites(): void
 }
 
 /**
+ * Run the fieldtype's index request as a super user, who can view every site,
+ * with the given query, as the Control Panel's relationship selector sends it.
+ *
+ * @param  array<string, mixed>  $query
+ * @return Collection<int, mixed>
+ */
+function childSitesIndexItems(array $query): Collection
+{
+    $user = User::make();
+    expect($user)->toBeInstanceOf(FileUser::class);
+
+    /** @var FileUser $user */
+    $user->email('child-sites-index@example.com');
+    $user->makeSuper();
+    actingAs($user);
+
+    /** @var Collection<int, mixed> $items */
+    $items = (new ChildSites)->getIndexItems(new Request($query));
+
+    return $items;
+}
+
+/**
  * Coverage for the `child_sites` fieldtype (UAMS-Web/uams-statamic-archive#219): it narrows the site picker to
- * the editing site's direct children. The children come from
+ * the edited site's direct children, the site the index request names (#26). The children come from
  * ChildSitesResolver (tested separately); this checks the filter that restricts
  * the option list, mostly without the CP's authenticated relationship-index request.
  * Ported with the class from the host's tests/Feature/Fieldtypes/ChildSitesFieldtypeTest.php (#7).
@@ -60,7 +82,7 @@ it('keeps only the option items whose handle is a direct child site', function (
         ['id' => 'health_ar_impact', 'title' => 'AR-IMPACT'],
         ['id' => 'default', 'title' => 'UAMS'],
         ['id' => 'health_coronavirus', 'title' => 'Coronavirus'],
-    ]));
+    ]), 'health');
 
     expect($filtered->pluck('id')->all())->toBe(['health_ar_impact', 'health_coronavirus']);
 });
@@ -75,7 +97,7 @@ it('drops malformed option items', function (): void {
         'not-an-array',
         ['title' => 'no id key'],
         ['id' => 123, 'title' => 'non-string id'],
-    ]));
+    ]), 'health');
 
     expect($filtered->pluck('id')->all())->toBe(['health']);
 });
@@ -87,7 +109,7 @@ it('returns nothing when the editing site has no children', function (): void {
 
     $filtered = (new ChildSites)->filterToChildSites(childSiteOptionItems([
         ['id' => 'health', 'title' => 'Health'],
-    ]));
+    ]), 'health');
 
     expect($filtered->all())->toBe([]);
 });
@@ -123,62 +145,55 @@ it('saves the selected site handles unchanged', function (array $config, array $
     'several items' => [[], ['health', 'health_coronavirus'], ['health', 'health_coronavirus']],
 ]);
 
-it('asks the resolver for the children of the selected Control Panel site', function (): void {
-    // The editing site is the one selected in the Control Panel, not the default
+it("asks the resolver for the children of the request's site, not the selected Control Panel site", function (): void {
+    // The Control Panel selector shows `default` while the `health` localization is edited
     childSitesConfigureSites();
-    Site::setSelected('health');
+    Site::setSelected('default');
 
     $resolver = Mockery::mock(ChildSitesResolver::class);
-    $resolver->shouldReceive('forSite')->once()->with('health')->andReturn(collect(['health_ar_impact']));
+    $resolver->shouldReceive('forSite')->once()->with('health')->andReturn(collect(['health_coronavirus']));
     app()->instance(ChildSitesResolver::class, $resolver);
 
-    $filtered = (new ChildSites)->filterToChildSites(childSiteOptionItems([
-        ['id' => 'health_ar_impact', 'title' => 'AR-IMPACT'],
-    ]));
+    $items = childSitesIndexItems(['site' => 'health']);
 
-    expect($filtered->pluck('id')->all())->toBe(['health_ar_impact']);
+    // Expect the edited site's child, and not `default`'s child `health`
+    expect($items->pluck('id')->all())->toBe(['health_coronavirus']);
 });
 
-it("narrows the index items to the editing site's children", function (): void {
-    // A super user can view every site, so the parent lists them all before the filter
+it("narrows the index items to the edited site's children", function (): void {
     childSitesConfigureSites();
-    $user = User::make();
-    expect($user)->toBeInstanceOf(FileUser::class);
-
-    /** @var FileUser $user */
-    $user->email('child-sites-index@example.com');
-    $user->makeSuper();
-    actingAs($user);
 
     $resolver = Mockery::mock(ChildSitesResolver::class);
     $resolver->shouldReceive('forSite')->once()->with('default')->andReturn(collect(['health', 'health_coronavirus']));
     app()->instance(ChildSitesResolver::class, $resolver);
 
-    $items = (new ChildSites)->getIndexItems(new Request);
+    $items = childSitesIndexItems(['site' => 'default']);
 
     // The parent sorts by site name, and the filter keeps that order rather than the resolver's
     expect($items->pluck('id')->all())->toBe(['health_coronavirus', 'health']);
 });
 
-it('asks the resolver for the children of an empty handle when no site is selected', function (): void {
-    // Without a selected site the editing handle falls back to an empty string
-    Site::shouldReceive('selected')->once()->andReturn(null);
+it('offers nothing when the request names no configured site', function (array $query): void {
+    // The selected Control Panel site has children, and the picker still must not fall back to it
+    childSitesConfigureSites();
+    Site::setSelected('default');
 
     $resolver = Mockery::mock(ChildSitesResolver::class);
-    $resolver->shouldReceive('forSite')->once()->with('')->andReturn(collect());
+    $resolver->shouldNotReceive('forSite');
     app()->instance(ChildSitesResolver::class, $resolver);
 
-    expect((new ChildSites)->filterToChildSites(childSiteOptionItems([['id' => 'health']]))->all())->toBe([]);
-});
+    expect(childSitesIndexItems($query)->all())->toBe([]);
+})->with([
+    'no site parameter' => [[]],
+    'an empty site' => [['site' => '']],
+    'a site that is not configured' => [['site' => 'health_neonatal']],
+    'a site that is not a string' => [['site' => ['health']]],
+]);
 
-it('asks the resolver for the children of an empty handle when the selected site has no string handle', function (): void {
-    $site = Mockery::mock(SiteObject::class);
-    $site->shouldReceive('handle')->andReturn(null);
-    Site::shouldReceive('selected')->once()->andReturn($site);
-
+it('offers nothing when the edited site cannot be determined', function (): void {
     $resolver = Mockery::mock(ChildSitesResolver::class);
-    $resolver->shouldReceive('forSite')->once()->with('')->andReturn(collect());
+    $resolver->shouldNotReceive('forSite');
     app()->instance(ChildSitesResolver::class, $resolver);
 
-    expect((new ChildSites)->filterToChildSites(childSiteOptionItems([['id' => 'health']]))->all())->toBe([]);
+    expect((new ChildSites)->filterToChildSites(childSiteOptionItems([['id' => 'health']]), null)->all())->toBe([]);
 });
