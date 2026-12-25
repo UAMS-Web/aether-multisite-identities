@@ -9,6 +9,7 @@ use Statamic\Facades\Antlers;
 use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Globals\Variables;
+use UAMSWeb\Aether\MultisiteIdentities\Tags\GlobalOrigin;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -132,13 +133,22 @@ it('names the immediate origin with global_origin', function (): void {
     expect(documentedExampleRender('{{ global_origin handle="uams_multisite_settings" }}'))->toBe('health_neonatal');
 });
 
-it('lists the ancestors from the root in with recursive global_origin', function (string $current, string $expected): void {
-    documentedExampleFixture($current);
+it('lists the ancestors from the root in with recursive global_origin', function (): void {
+    documentedExampleFixture('health_neonatal_events');
 
     $template = '{{ global_origin handle="uams_multisite_settings" recursive="true" }}{{ title }} ({{ subject }}); {{ /global_origin }}';
 
-    expect(documentedExampleRender($template))->toBe($expected);
-})->with([
-    'a non-entity' => ['health_neonatal_events', 'UAMS (root); UAMS Health (major_entity); Neonatal Care (sub_entity);'],
-    'a root site' => ['default', ''],
-]);
+    expect(documentedExampleRender($template))->toBe('UAMS (root); UAMS Health (major_entity); Neonatal Care (sub_entity);');
+});
+
+it('returns no ancestors for a root site with recursive global_origin', function (): void {
+    documentedExampleFixture('default');
+
+    // The tag's value rather than a rendered pair: what an empty pair renders differs between
+    // the Statamic releases the constraint allows
+    $tag = new GlobalOrigin;
+    $tag->setContext([]);
+    $tag->setParameters(['handle' => 'uams_multisite_settings', 'recursive' => true]);
+
+    expect($tag->index())->toBe([]);
+});

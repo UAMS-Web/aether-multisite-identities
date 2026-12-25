@@ -73,7 +73,7 @@ renders `health_neonatal`. With `recursive="true"` it lists the ancestors instea
 {{ global_origin handle="uams_multisite_settings" recursive="true" }}{{ title }} ({{ subject }}); {{ /global_origin }}
 ```
 
-On `health_neonatal_events` that renders `UAMS (root); UAMS Health (major_entity); Neonatal Care (sub_entity);`. On `default`, a `root`, it renders nothing: a root has no ancestors to list.
+On `health_neonatal_events` that renders `UAMS (root); UAMS Health (major_entity); Neonatal Care (sub_entity);`. On `default`, a `root`, the tag returns an empty list: a root has no ancestors.
 
 ## Go further
 
