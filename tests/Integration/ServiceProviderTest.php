@@ -30,5 +30,6 @@ it('reads each config default when the host overrides nothing', function (string
 })->with([
     'the identity global set' => ['global_set_handle', 'uams_multisite_settings'],
     'the logo asset container' => ['logo_container', 'logos'],
+    'the header logo field' => ['header_logo_field', 'global_header_logo'],
     'the footer logo field' => ['footer_logo_field', 'global_footer_logo'],
 ]);

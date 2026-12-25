@@ -34,6 +34,7 @@ php artisan vendor:publish --tag=aether-multisite-identities-config
 | --- | --- | --- |
 | `global_set_handle` | `uams_multisite_settings` | The global set that holds each site's identity. |
 | `logo_container` | `logos` | The asset container the site logos are stored in. |
+| `header_logo_field` | `global_header_logo` | The field on the identity global set that holds the header logo. |
 | `footer_logo_field` | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
 
 A key the host leaves out keeps its default.
@@ -57,6 +58,10 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Department hub audit
 
 `php artisan multisite:audit-department-hubs` reports the Departmental News Hub sites whose `schema_subject` is empty. A site is a hub when its own localization of the global set `global_set_handle` names stores a `department_organization`. The command exits `1` and lists each hub site that has no `schema_subject`, so it can gate a pre-launch check. It also exits `1`, naming the set, when the global set `global_set_handle` names does not exist. It exits `0` when every hub site has one, and when no site is a hub, which it says.
+
+## Schema logo URLs
+
+`{{ get_schema_logo_urls }}` returns a JSON array of logo URLs, such as `["https://example.test/assets/logos/footer.svg"]`, for a schema object's `logo` property. It reads the site's `subject` from the global set `global_set_handle` names: a `root` site lists its header and footer logos (`header_logo_field`, `footer_logo_field`), a `major_entity` or `sub_entity` site its footer logo, and any other site nothing. Each path in a logo group, at any depth, is looked up in the `logo_container` container and resolved to the asset's absolute URL, or its relative URL when there is none; a path with no asset, an empty URL and a repeated URL are dropped, keeping the first. `site="<handle>"` reads that site instead of the current one. With nothing to list, or no global set, it returns `[]`. `UAMS-Web/aether-schema` owns the JSON-LD the URLs go into.
 
 ## License
 
