@@ -80,7 +80,7 @@ class ChildSites extends Sites
     {
         $handle = $request->input('site');
 
-        if (! is_string($handle) || $handle === '') {
+        if (! is_string($handle)) {
             return null;
         }
 
