@@ -46,6 +46,7 @@
     },
     "require": {
         "php": "^8.4",
+        "intervention/image": "^4.0",
         "statamic/cms": "^6.43.2",
         "uams-web/aether-shared": ">=0.15 <1.0"
     },

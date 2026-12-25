@@ -6,6 +6,8 @@ The add-on's settings, read from `config/aether-multisite-identities.php`. Publi
 | `logo_container` | an asset container handle | `logos` | The asset container the site logos are stored in. |
 | `header_logo_field` | a field handle | `global_header_logo` | The field on the identity global set that holds the header logo. |
 | `footer_logo_field` | a field handle | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
+| `logo_raster_cache_directory` | a directory under the web root | `img/brand-raster` | Where the brand logo raster fallback caches its PNGs, and the URL path they are served from. |
+| `logo_raster_height` | a positive integer | `50` | The height in pixels of a rasterized brand logo when the tag names none. |
 
 ## Identity blueprint
 
@@ -20,6 +22,8 @@ return [
     'logo_container' => 'logos',
     'header_logo_field' => 'global_header_logo',
     'footer_logo_field' => 'global_footer_logo',
+    'logo_raster_cache_directory' => 'img/brand-raster',
+    'logo_raster_height' => 50,
 ];
 ```
 
@@ -44,3 +48,7 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Footer logo owner
 
 `{{ footer_logo }}` returns `handle`, `link` and `text` for the site whose footer logo the current site renders: the current site if it sets its own `footer_logo_field`, else the closest ancestor in the origin chain that does, else the top-most ancestor.
+
+## Brand logo raster fallback
+
+`{{ logo_raster_fallback :asset="logo" height="50" }}` returns a raster URL for the `<img>` fallback of a brand logo. An SVG asset is rasterized once through the Imagick extension and cached under `logo_raster_cache_directory`; later calls reuse the PNG. A raster asset, unreadable SVG contents and any rasterization failure, a missing Imagick extension included, return the asset's own URL, and no asset renders an empty string. Without a numeric `height` the PNG is `logo_raster_height` pixels tall.

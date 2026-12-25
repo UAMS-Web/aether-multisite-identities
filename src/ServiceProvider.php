@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\MultisiteIdentities;
 
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\YAML;
 use Statamic\Fields\BlueprintRepository;
 use Statamic\Providers\AddonServiceProvider;
 use UAMSWeb\Aether\MultisiteIdentities\Support\IdentityGlobalSet;
+use UAMSWeb\Aether\MultisiteIdentities\Support\Imaging\BrandLogoRasterizer;
+use UAMSWeb\Aether\MultisiteIdentities\Support\Imaging\LogoRasterConfig;
+use UAMSWeb\Aether\MultisiteIdentities\Support\Imaging\SvgRasterizer;
 use UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache;
 
 /**
@@ -51,6 +55,20 @@ class ServiceProvider extends AddonServiceProvider
     {
         // One multisite tree per request, so its cache is read at most once
         $this->app->scoped(SiteTreeCache::class);
+
+        // One brand logo rasterizer, caching its PNGs under the web root so no storage:link
+        // symlink is needed, and rasterizing through Imagick
+        $this->app->singleton(BrandLogoRasterizer::class, fn (): BrandLogoRasterizer => new BrandLogoRasterizer(
+            SvgRasterizer::imagick(),
+            Storage::build([
+                'driver' => 'local',
+                'root' => public_path(),
+                'url' => '/',
+                'visibility' => 'public',
+            ]),
+            LogoRasterConfig::cacheDirectory(),
+            LogoRasterConfig::height(),
+        ));
     }
 
     /**

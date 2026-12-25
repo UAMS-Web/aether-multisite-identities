@@ -36,6 +36,8 @@ php artisan vendor:publish --tag=aether-multisite-identities-config
 | `logo_container` | `logos` | The asset container the site logos are stored in. |
 | `header_logo_field` | `global_header_logo` | The field on the identity global set that holds the header logo. |
 | `footer_logo_field` | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
+| `logo_raster_cache_directory` | `img/brand-raster` | The directory under the web root that the brand logo raster fallback caches its PNGs in, and the URL path they are served from. |
+| `logo_raster_height` | `50` | The height in pixels of a rasterized brand logo when the tag names none. |
 
 A key the host leaves out keeps its default.
 
@@ -66,6 +68,10 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Footer logo owner
 
 `{{ footer_logo }}` returns `handle`, `link` and `text` for the site that owns the footer logo the current site renders. The `footer_logo_field` field on the identity global set is localizable, so a site without its own logo inherits the closest ancestor's; the tag names that same site, so the footer link and its accessible name match the image. The owner is the current site if it sets its own logo, else the closest ancestor in the origin chain that does, else the top-most ancestor. A value present but empty does not count as setting a logo, and an owner handle that no longer names a configured site falls back to the current site.
+
+## Brand logo raster fallback
+
+`{{ logo_raster_fallback :asset="logo" height="50" }}` returns a raster URL for the `<img>` fallback of a brand logo `<picture>`. An SVG asset is rasterized once, through the Imagick extension, to a PNG of the requested height, which is cached under `logo_raster_cache_directory` in the host's web root and returned as `/<directory>/<hash>.png`; later calls reuse the file. An asset that is already raster, an SVG whose contents cannot be read, and any rasterization failure (Imagick not installed included) return the asset's own URL. No asset renders an empty string. Without a numeric `height` the PNG is `logo_raster_height` pixels tall. Statamic's `{{ glide }}` tag cannot do this, because Glide rejects SVG.
 
 ## License
 
