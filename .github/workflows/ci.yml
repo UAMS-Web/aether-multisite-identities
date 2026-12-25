@@ -82,6 +82,8 @@ jobs:
       # See RUNNER LEGS in the header.
       windows-jobs: pest
       mutate-paths: src
+      # Imagick, so the brand logo SVG rasterization (#10) runs for real; without it those cases skip.
+      extensions: imagick
       # Reports, per test file a pull request changes, how it fares against the base branch's
       # source. It never gates. `tests/Unit` boots nothing; no other directory is measured yet.
       changed-tests: true

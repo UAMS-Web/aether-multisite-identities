@@ -31,4 +31,13 @@ return [
     // logo. Any field handle in that set's blueprint.
     'footer_logo_field' => 'global_footer_logo',
 
+    // The directory, under the host's web root, that the brand logo raster
+    // fallback writes its cached PNGs to, and the URL path they are served
+    // from. Any relative directory the web server serves.
+    'logo_raster_cache_directory' => 'img/brand-raster',
+
+    // The height in pixels of a rasterized brand logo when the
+    // {{ logo_raster_fallback }} tag names none. Any positive integer.
+    'logo_raster_height' => 50,
+
 ];

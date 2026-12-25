@@ -5,6 +5,8 @@ The add-on's settings, read from `config/aether-multisite-identities.php`. Publi
 | `global_set_handle` | a global set handle | `uams_multisite_settings` | The global set that holds each site's identity. |
 | `logo_container` | an asset container handle | `logos` | The asset container the site logos are stored in. |
 | `footer_logo_field` | a field handle | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
+| `logo_raster_cache_directory` | a directory under the web root | `img/brand-raster` | Where the brand logo raster fallback caches its PNGs, and the URL path they are served from. |
+| `logo_raster_height` | a positive integer | `50` | The height in pixels of a rasterized brand logo when the tag names none. |
 
 ## Identity blueprint
 
@@ -18,6 +20,8 @@ return [
     'global_set_handle' => 'uams_multisite_settings',
     'logo_container' => 'logos',
     'footer_logo_field' => 'global_footer_logo',
+    'logo_raster_cache_directory' => 'img/brand-raster',
+    'logo_raster_height' => 50,
 ];
 ```
 
@@ -34,3 +38,7 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Department hub audit
 
 `php artisan multisite:audit-department-hubs` reports the Departmental News Hub sites whose `schema_subject` is empty. A site is a hub when its own localization of the global set `global_set_handle` names stores a `department_organization`. The command exits `1` and lists each hub site that has no `schema_subject`, so it can gate a pre-launch check. It also exits `1`, naming the set, when the global set `global_set_handle` names does not exist. It exits `0` when every hub site has one, and when no site is a hub, which it says.
+
+## Brand logo raster fallback
+
+`{{ logo_raster_fallback :asset="logo" height="50" }}` returns a raster URL for the `<img>` fallback of a brand logo. An SVG asset is rasterized once through the Imagick extension and cached under `logo_raster_cache_directory`; later calls reuse the PNG. A raster asset, unreadable SVG contents and any rasterization failure, a missing Imagick extension included, return the asset's own URL, and no asset renders an empty string. Without a numeric `height` the PNG is `logo_raster_height` pixels tall.

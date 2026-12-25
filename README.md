@@ -35,6 +35,8 @@ php artisan vendor:publish --tag=aether-multisite-identities-config
 | `global_set_handle` | `uams_multisite_settings` | The global set that holds each site's identity. |
 | `logo_container` | `logos` | The asset container the site logos are stored in. |
 | `footer_logo_field` | `global_footer_logo` | The field on the identity global set that holds the footer logo. |
+| `logo_raster_cache_directory` | `img/brand-raster` | The directory under the web root that the brand logo raster fallback caches its PNGs in, and the URL path they are served from. |
+| `logo_raster_height` | `50` | The height in pixels of a rasterized brand logo when the tag names none. |
 
 A key the host leaves out keeps its default.
 
@@ -57,6 +59,10 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Department hub audit
 
 `php artisan multisite:audit-department-hubs` reports the Departmental News Hub sites whose `schema_subject` is empty. A site is a hub when its own localization of the global set `global_set_handle` names stores a `department_organization`. The command exits `1` and lists each hub site that has no `schema_subject`, so it can gate a pre-launch check. It also exits `1`, naming the set, when the global set `global_set_handle` names does not exist. It exits `0` when every hub site has one, and when no site is a hub, which it says.
+
+## Brand logo raster fallback
+
+`{{ logo_raster_fallback :asset="logo" height="50" }}` returns a raster URL for the `<img>` fallback of a brand logo `<picture>`. An SVG asset is rasterized once, through the Imagick extension, to a PNG of the requested height, which is cached under `logo_raster_cache_directory` in the host's web root and returned as `/<directory>/<hash>.png`; later calls reuse the file. An asset that is already raster, an SVG whose contents cannot be read, and any rasterization failure (Imagick not installed included) return the asset's own URL. No asset renders an empty string. Without a numeric `height` the PNG is `logo_raster_height` pixels tall. Statamic's `{{ glide }}` tag cannot do this, because Glide rejects SVG.
 
 ## License
 
