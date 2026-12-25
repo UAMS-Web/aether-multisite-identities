@@ -99,7 +99,7 @@ function documentedExampleRender(string $template): string
     return trim((string) Antlers::parse($template, [], true));
 }
 
-it('resolves each site\'s footer logo owner as the inheritance page shows', function (string $current, string $owner): void {
+it("resolves each site's footer logo owner as the inheritance page shows", function (string $current, string $owner): void {
     documentedExampleFixture($current);
 
     expect(documentedExampleRender('{{ footer_logo }}{{ handle }}{{ /footer_logo }}'))->toBe($owner);
@@ -118,7 +118,7 @@ it('renders the footer link and its accessible name from the owner', function ()
     expect(documentedExampleRender($template))->toBe('<a href="https://www.example.test/health">UAMS Health</a>');
 });
 
-it('reads a site\'s subject with get_global, for the current site or a named one', function (string $template, string $expected): void {
+it("reads a site's subject with get_global, for the current site or a named one", function (string $template, string $expected): void {
     documentedExampleFixture('health_neonatal_events');
 
     expect(documentedExampleRender($template))->toBe($expected);
