@@ -59,8 +59,12 @@
         "pestphp/pest": "^5.3",
         "pestphp/pest-plugin-phpstan": "^5.2",
         "rector/rector": "^2.7",
+        "uams-web/aether-form-settings": ">=0.7.2 <1.0",
         "uams-web/patches-orchestra-testbench-core": "^1.3.0",
         "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+    },
+    "suggest": {
+        "uams-web/aether-form-settings": "Lets the global_origin tag resolve the submitting site during a form-email render"
     },
     "config": {
         "sort-packages": true,
