@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Console\Attributes\Signature;
+use Statamic\Tags\Tags;
+
 /**
  * The README's stated requirements and license must follow `composer.json`,
  * which is what a Packagist or Marketplace visitor and Composer itself read.
@@ -95,4 +98,56 @@ it('links the files it points readers to, and they exist', function (): void {
 it('documents the tag the config file publishes under', function (): void {
     // Expect the README to give the vendor:publish command with the provider's config tag
     expect(readmeText())->toContain('php artisan vendor:publish --tag=aether-multisite-identities-config');
+});
+
+it('names every tag handle the add-on registers', function (): void {
+    // Each class under src/Tags is a tag Statamic registers by its handle
+    $files = glob(dirname(__DIR__, 2).'/src/Tags/*.php') ?: [];
+    expect($files)->not->toBeEmpty();
+
+    foreach ($files as $file) {
+        /** @var class-string<Tags> $class */
+        $class = 'UAMSWeb\\Aether\\MultisiteIdentities\\Tags\\'.basename($file, '.php');
+
+        /** @var string $handle */
+        $handle = $class::handle();
+
+        expect(readmeText())->toContain('{{ '.$handle);
+    }
+});
+
+it('names every command signature the add-on registers', function (): void {
+    // Each class under src/Commands is a command Statamic registers by its signature attribute
+    $files = glob(dirname(__DIR__, 2).'/src/Commands/*.php') ?: [];
+    expect($files)->not->toBeEmpty();
+
+    foreach ($files as $file) {
+        /** @var class-string $class */
+        $class = 'UAMSWeb\\Aether\\MultisiteIdentities\\Commands\\'.basename($file, '.php');
+        $attributes = new ReflectionClass($class)->getAttributes(Signature::class);
+        expect($attributes)->toHaveCount(1);
+
+        expect(readmeText())->toContain('php artisan '.$attributes[0]->newInstance()->signature);
+    }
+});
+
+it('links only wiki pages that exist, from the README and between the pages', function (): void {
+    $root = dirname(__DIR__, 2);
+    $sources = ['README.md' => readmeText()];
+    foreach (glob($root.'/docs/wiki/*.md') ?: [] as $page) {
+        $sources['docs/wiki/'.basename($page)] = (string) file_get_contents($page);
+    }
+
+    // The README links pages as docs/wiki/<Page>.md and the pages link each other as <Page>.md
+    $checked = 0;
+    foreach ($sources as $source => $text) {
+        preg_match_all('#\]\(((?:docs/wiki/)?[A-Za-z0-9_-]+\.md)(?:\#[^)]*)?\)#', $text, $matches);
+        foreach ($matches[1] as $link) {
+            $path = $source === 'README.md' ? $link : 'docs/wiki/'.$link;
+            expect($root.'/'.$path)->toBeFile("{$source} links {$link}, which does not exist");
+            $checked++;
+        }
+    }
+
+    expect($checked)->toBeGreaterThan(10);
 });
