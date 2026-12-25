@@ -45,7 +45,7 @@ function childSitesConfigureSites(): void
  * Run the fieldtype's index request as a super user, who can view every site,
  * with the given query, as the Control Panel's relationship selector sends it.
  *
- * @param  array<string, mixed>  $query
+ * @param  array<array-key, mixed>  $query
  * @return Collection<int, mixed>
  */
 function childSitesIndexItems(array $query): Collection
@@ -180,6 +180,7 @@ it('offers nothing when the request names no configured site', function (array $
 
     $resolver = Mockery::mock(ChildSitesResolver::class);
     $resolver->shouldNotReceive('forSite');
+
     app()->instance(ChildSitesResolver::class, $resolver);
 
     expect(childSitesIndexItems($query)->all())->toBe([]);
@@ -193,6 +194,7 @@ it('offers nothing when the request names no configured site', function (array $
 it('offers nothing when the edited site cannot be determined', function (): void {
     $resolver = Mockery::mock(ChildSitesResolver::class);
     $resolver->shouldNotReceive('forSite');
+
     app()->instance(ChildSitesResolver::class, $resolver);
 
     expect((new ChildSites)->filterToChildSites(childSiteOptionItems([['id' => 'health']]), null)->all())->toBe([]);
