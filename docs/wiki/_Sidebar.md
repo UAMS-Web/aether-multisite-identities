@@ -3,11 +3,11 @@
 **Getting started**
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-multisite-identities#installation)
-- [Walkthrough](Walkthrough.md)
+- [Origin inheritance](Origin-inheritance.md)
 
 **Guides**
 
-- [Task guide](Task-guide.md)
+- [Identity global set](Identity-global-set.md)
 
 **Troubleshooting**
 
@@ -16,7 +16,7 @@
 **Reference**
 
 - [Reference](Reference.md)
-- [README](https://github.com/UAMS-Web/aether-multisite-identities#readme)
+- [Configuration (README)](https://github.com/UAMS-Web/aether-multisite-identities#configuration)
 
 **Project**
 

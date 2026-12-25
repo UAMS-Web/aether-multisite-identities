@@ -22,7 +22,7 @@
         // the robots directive a host emits when the identity blueprint's `discourage_indexing` is on. The
         // blueprint file is a byte copy of the host's (#5).
         {
-            "filename": "{README.md,docs/wiki/Reference.md,resources/blueprints/**,tests/**}",
+            "filename": "{README.md,docs/wiki/**,resources/blueprints/**,tests/**}",
             "words": ["uamsweb", "fieldsets", "noindex"]
         },
         // A name that cannot be reworded: Laravel's `PendingCommand::doesntExpectOutputToContain()`.
