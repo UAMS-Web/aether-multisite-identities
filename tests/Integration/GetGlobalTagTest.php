@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\MultisiteIdentities\Tags\GetGlobal;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use Statamic\Contracts\Globals\GlobalSet as GlobalSetContract;
 use Statamic\Contracts\Globals\Variables as GlobalVariablesContract;
 use Statamic\Facades\Antlers;
 use Statamic\Facades\GlobalSet;
 use Statamic\Fields\Value;
 use Statamic\Globals\Variables;
+use UAMSWeb\Aether\MultisiteIdentities\Tags\GetGlobal;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -19,8 +20,7 @@ covers(GetGlobal::class);
  * Tests for the `get_global` Antlers tag, ported with the tag from the host's
  * tests/Feature/Tags/GetGlobalTagTest.php (#8).
  *
- * Mutation: no unexplained survivor on UAMSWeb\Aether\MultisiteIdentities\Tags\GetGlobal, without --covered-only, with two
- * equivalents annotated in the class: the early returns for a missing field and a missing
+ * Two equivalent mutants are annotated in the class: the early returns for a missing field and a missing
  * fieldtype. Without either, the next call is made on null and throws an Error, which the
  * method's catch turns into the same false.
  *
@@ -28,6 +28,7 @@ covers(GetGlobal::class);
  */
 it('resolves antlers for global fields with antlers enabled', function () {
     // Build global variables for the current site
+    /** @var GlobalVariablesContract&MockInterface $variables */
     $variables = Mockery::mock(GlobalVariablesContract::class);
 
     // Stub the requested variable with Antlers content
@@ -162,6 +163,7 @@ function getGlobalBlueprint(string $handle, mixed $antlers, bool $hasField = tru
  */
 function getGlobalSet(mixed $variables, mixed $blueprint = null, string $handle = 'settings'): GlobalSetContract
 {
+    /** @var GlobalSetContract&MockInterface $set */
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('inCurrentSite')->andReturn($variables);
     $set->shouldReceive('blueprint')->andReturn($blueprint);

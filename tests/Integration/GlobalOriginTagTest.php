@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use UAMSWeb\Aether\MultisiteIdentities\Tags\GlobalOrigin;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
+use Mockery\MockInterface;
 use Statamic\Contracts\Data\Localization;
 use Statamic\Contracts\Globals\GlobalSet as GlobalSetContract;
 use Statamic\Contracts\Globals\Variables as GlobalVariablesContract;
@@ -12,6 +12,7 @@ use Statamic\Facades\GlobalSet;
 use Statamic\Facades\Site;
 use Statamic\Sites\Site as SiteObject;
 use UAMSWeb\Aether\Forms\Settings\Support\FormRequestContext;
+use UAMSWeb\Aether\MultisiteIdentities\Tags\GlobalOrigin;
 
 uses(MockeryPHPUnitIntegration::class);
 
@@ -75,6 +76,7 @@ it('index returns empty when global localization missing', function () {
 });
 
 it('index recursive returns empty array when subject is root', function () {
+    /** @var GlobalVariablesContract&MockInterface $vars */
     $vars = Mockery::mock(GlobalVariablesContract::class);
     $vars->shouldReceive('get')
         ->with('subject')
@@ -118,7 +120,7 @@ it('index recursive includes subject for each ancestor', function () {
     $origin = Mockery::mock(Localization::class);
     $origin->shouldReceive('locale')
         ->once()
-        ->andReturn('rootsite');
+        ->andReturn('root-site');
 
     $childVars = globalOriginVariables('major_entity', $origin);
 
@@ -132,7 +134,7 @@ it('index recursive includes subject for each ancestor', function () {
         ->with('default')
         ->andReturn($childVars);
     $set->shouldReceive('in')
-        ->with('rootsite')
+        ->with('root-site')
         ->andReturn($rootVars);
 
     GlobalSet::shouldReceive('find')
@@ -152,7 +154,7 @@ it('index recursive includes subject for each ancestor', function () {
         );
 
     Site::shouldReceive('get')
-        ->with('rootsite')
+        ->with('root-site')
         ->andReturn(
             new class
             {
@@ -376,11 +378,13 @@ it('falls back to the live current site when the captured form-request site is e
  */
 function globalOriginAncestors(array $localizations, array $sites, bool $setStays = true): string|array
 {
+    /** @var SiteObject&MockInterface $current */
     $current = Mockery::mock(SiteObject::class);
     $current->shouldReceive('handle')->andReturn('default');
     Site::shouldReceive('current')->andReturn($current);
     Site::shouldReceive('get')->andReturnUsing(fn (string $handle): mixed => $sites[$handle] ?? null);
 
+    /** @var GlobalSetContract&MockInterface $set */
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('in')->andReturnUsing(fn (string $handle): mixed => $localizations[$handle] ?? null);
     $lookups = 0;
@@ -431,6 +435,7 @@ function globalOriginVariables(mixed $subject, ?object $origin): GlobalVariables
  */
 function globalOriginLocalization(mixed $locale, ?object $origin = null): Localization
 {
+    /** @var Localization&MockInterface $localization */
     $localization = Mockery::mock(Localization::class);
     $localization->shouldReceive('locale')->andReturn($locale);
     $localization->shouldReceive('origin')->andReturnUsing(globalOriginOnePass($origin));
@@ -443,6 +448,7 @@ function globalOriginLocalization(mixed $locale, ?object $origin = null): Locali
  */
 function globalOriginSite(mixed $name, mixed $url): SiteObject
 {
+    /** @var SiteObject&MockInterface $site */
     $site = Mockery::mock(SiteObject::class);
     $site->shouldReceive('name')->andReturn($name);
     $site->shouldReceive('absoluteUrl')->andReturn($url);
@@ -574,7 +580,7 @@ function globalOriginWithoutFormAddon(): GlobalOrigin
 {
     return new class extends GlobalOrigin
     {
-        #[\Override]
+        #[Override]
         protected function formRequestContextClass(): string
         {
             return 'UAMSWeb\\Aether\\Forms\\Settings\\Support\\AbsentFormRequestContext';
