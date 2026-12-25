@@ -63,6 +63,10 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 
 `{{ get_schema_logo_urls }}` returns a JSON array of logo URLs, such as `["https://example.test/assets/logos/footer.svg"]`, for a schema object's `logo` property. It reads the site's `subject` from the global set `global_set_handle` names: a `root` site lists its header and footer logos (`header_logo_field`, `footer_logo_field`), a `major_entity` or `sub_entity` site its footer logo, and any other site nothing. Each path in a logo group, at any depth, is looked up in the `logo_container` container and resolved to the asset's absolute URL, or its relative URL when there is none; a path with no asset, an empty URL and a repeated URL are dropped, keeping the first. `site="<handle>"` reads that site instead of the current one. With nothing to list, or no global set, it returns `[]`. `UAMS-Web/aether-schema` owns the JSON-LD the URLs go into.
 
+## Footer logo owner
+
+`{{ footer_logo }}` returns `handle`, `link` and `text` for the site that owns the footer logo the current site renders. The `footer_logo_field` field on the identity global set is localizable, so a site without its own logo inherits the closest ancestor's; the tag names that same site, so the footer link and its accessible name match the image. The owner is the current site if it sets its own logo, else the closest ancestor in the origin chain that does, else the top-most ancestor. A value present but empty does not count as setting a logo, and an owner handle that no longer names a configured site falls back to the current site.
+
 ## License
 
 MIT. See [`LICENSE`](LICENSE).

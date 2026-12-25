@@ -40,3 +40,7 @@ The tree is cached forever under the key `multisite.search-site-tree`, the key t
 ## Schema logo URLs
 
 `{{ get_schema_logo_urls }}` and `{{ get_schema_logo_urls site="<handle>" }}` return the site's logo URLs as a JSON array for a schema object's `logo`: the header and footer logos for a `root` site, the footer logo for a `major_entity` or `sub_entity` site, and `[]` for any other site or when nothing resolves. Paths are looked up in `logo_container`; missing assets, empty URLs and repeats are dropped, keeping the first.
+
+## Footer logo owner
+
+`{{ footer_logo }}` returns `handle`, `link` and `text` for the site whose footer logo the current site renders: the current site if it sets its own `footer_logo_field`, else the closest ancestor in the origin chain that does, else the top-most ancestor.
