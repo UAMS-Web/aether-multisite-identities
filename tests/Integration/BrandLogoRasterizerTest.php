@@ -24,7 +24,6 @@ covers(BrandLogoRasterizer::class);
  *
  * @command  vendor/bin/pest tests/Integration/BrandLogoRasterizerTest.php
  */
-
 afterEach(function (): void {
     // Remove every cache directory this test made
     foreach (logoRasterRoots() as $root) {
