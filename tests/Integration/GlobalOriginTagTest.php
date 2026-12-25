@@ -42,7 +42,7 @@ it('returns the empty value of its mode when no handle is given', function (arra
     'ancestor chain' => [['recursive' => true], []],
 ]);
 
-it('index returns empty when global localization missing', function () {
+it('index returns empty when global localization missing', function (): void {
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('in')
         ->once()
@@ -75,7 +75,7 @@ it('index returns empty when global localization missing', function () {
     expect($tag->index())->toBe('');
 });
 
-it('index recursive returns empty array when subject is root', function () {
+it('index recursive returns empty array when subject is root', function (): void {
     /** @var GlobalVariablesContract&MockInterface $vars */
     $vars = Mockery::mock(GlobalVariablesContract::class);
     $vars->shouldReceive('get')
@@ -115,7 +115,7 @@ it('index recursive returns empty array when subject is root', function () {
     expect($tag->index())->toBe([]);
 });
 
-it('index recursive includes subject for each ancestor', function () {
+it('index recursive includes subject for each ancestor', function (): void {
     // The current site's origin chain leads to a root-level brand parent.
     $origin = Mockery::mock(Localization::class);
     $origin->shouldReceive('locale')
@@ -186,7 +186,7 @@ it('index recursive includes subject for each ancestor', function () {
     expect(data_get($result, '0.subject'))->toBe('root');
 });
 
-it('index non recursive returns origin locale string', function () {
+it('index non recursive returns origin locale string', function (): void {
     $origin = Mockery::mock(Localization::class);
     $origin->shouldReceive('locale')
         ->once()
@@ -229,7 +229,7 @@ it('index non recursive returns origin locale string', function () {
     expect($tag->index())->toBe('parent-site');
 });
 
-it('index non recursive returns empty string when origin missing', function () {
+it('index non recursive returns empty string when origin missing', function (): void {
     // A root brand's global set has no origin, so origin() returns null.
     $vars = Mockery::mock(GlobalVariablesContract::class);
     $vars->shouldReceive('origin')
@@ -269,7 +269,7 @@ it('index non recursive returns empty string when origin missing', function () {
     expect($tag->index())->toBe('');
 });
 
-it('index prefers the captured form-request site over the live current site', function () {
+it('index prefers the captured form-request site over the live current site', function (): void {
     // Simulates a queued form-email render (UAMS-Web/uams-statamic-archive#199/UAMS-Web/uams-statamic-archive#830): a FormRequestContext is active
     // carrying the submitter's site ('health') while the worker's live Site::current() is
     // 'default'. The tag must resolve the global set against the CAPTURED site, so its
@@ -318,10 +318,10 @@ it('index prefers the captured form-request site over the live current site', fu
     // SendFormNotification job does via FormRequestContext::during().
     $captured = new FormRequestContext(ip: '', referrer: '', query: [], siteHandle: 'health');
 
-    expect($captured->during(fn () => $tag->index()))->toBe('parent-site');
+    expect($captured->during(fn (): string|array => $tag->index()))->toBe('parent-site');
 })->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
-it('falls back to the live current site when the captured form-request site is empty', function () {
+it('falls back to the live current site when the captured form-request site is empty', function (): void {
     // An active FormRequestContext whose siteHandle is empty must NOT override the live
     // site — the tag falls back to Site::current() ('default'). This guards the
     // `siteHandle !== ''` condition so it cannot be mutated away.
@@ -365,7 +365,7 @@ it('falls back to the live current site when the captured form-request site is e
 
     $captured = new FormRequestContext(ip: '', referrer: '', query: [], siteHandle: '');
 
-    expect($captured->during(fn () => $tag->index()))->toBe('parent-site');
+    expect($captured->during(fn (): string|array => $tag->index()))->toBe('parent-site');
 })->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
 /**
@@ -423,6 +423,7 @@ function globalOriginOnePass(?object $origin): Closure
  */
 function globalOriginVariables(mixed $subject, ?object $origin): GlobalVariablesContract
 {
+    /** @var GlobalVariablesContract&MockInterface $vars */
     $vars = Mockery::mock(GlobalVariablesContract::class);
     $vars->shouldReceive('get')->with('subject')->andReturn($subject);
     $vars->shouldReceive('origin')->andReturnUsing(globalOriginOnePass($origin));
@@ -597,7 +598,7 @@ it('names the form add-on context class it guards on', function (): void {
         }
     };
 
-    expect($tag->contextClass())->toBe('UAMSWeb\Aether\Forms\Settings\Support\FormRequestContext')
+    expect($tag->contextClass())->toBe(FormRequestContext::class)
         ->and(class_exists($tag->contextClass()))->toBeTrue();
 })->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
@@ -619,7 +620,7 @@ it('uses the live current site when the form add-on is not installed, even durin
 
     $captured = new FormRequestContext(ip: '', referrer: '', query: [], siteHandle: 'health');
 
-    expect($captured->during(fn () => $tag->index()))->toBe('parent-site');
+    expect($captured->during(fn (): string|array => $tag->index()))->toBe('parent-site');
 })->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
 it('resolves the tag by its global_origin handle', function (): void {

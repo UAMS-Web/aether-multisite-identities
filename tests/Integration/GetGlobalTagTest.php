@@ -26,7 +26,7 @@ covers(GetGlobal::class);
  *
  * @command  vendor/bin/pest tests/Integration/GetGlobalTagTest.php
  */
-it('resolves antlers for global fields with antlers enabled', function () {
+it('resolves antlers for global fields with antlers enabled', function (): void {
     // Build global variables for the current site
     /** @var GlobalVariablesContract&MockInterface $variables */
     $variables = Mockery::mock(GlobalVariablesContract::class);
@@ -83,7 +83,7 @@ it('resolves antlers for global fields with antlers enabled', function () {
     expect(trim((string) $output))->toBe('');
 });
 
-it('keeps raw value for global fields without antlers enabled', function () {
+it('keeps raw value for global fields without antlers enabled', function (): void {
     // Build global variables for the current site
     $variables = Mockery::mock(GlobalVariablesContract::class);
 
@@ -177,6 +177,7 @@ function getGlobalSet(mixed $variables, mixed $blueprint = null, string $handle 
  */
 function getGlobalVariables(string $var, mixed $value): GlobalVariablesContract
 {
+    /** @var GlobalVariablesContract&MockInterface $variables */
     $variables = Mockery::mock(GlobalVariablesContract::class);
     $variables->shouldReceive('get')->with($var)->andReturn($value);
 
@@ -197,7 +198,7 @@ function getGlobalTag(array $parameters): mixed
     return $tag->index();
 }
 
-it('returns null without a handle, and never looks a set up', function (mixed $handle) {
+it('returns null without a handle, and never looks a set up', function (mixed $handle): void {
     GlobalSet::shouldReceive('findByHandle')->never();
 
     expect(getGlobalTag(['handle' => $handle, 'var' => 'x']))->toBeNull();
@@ -206,20 +207,20 @@ it('returns null without a handle, and never looks a set up', function (mixed $h
     'empty' => [''],
 ]);
 
-it('returns null for a var, or an empty array for the whole set, when the set is missing', function () {
+it('returns null for a var, or an empty array for the whole set, when the set is missing', function (): void {
     GlobalSet::shouldReceive('findByHandle')->with('missing')->andReturnNull();
 
     expect(getGlobalTag(['handle' => 'missing', 'var' => 'x']))->toBeNull()
         ->and(getGlobalTag(['handle' => 'missing']))->toBe([]);
 });
 
-it('looks a non-scalar handle up as an empty one', function () {
+it('looks a non-scalar handle up as an empty one', function (): void {
     GlobalSet::shouldReceive('findByHandle')->once()->with('')->andReturnNull();
 
     expect(getGlobalTag(['handle' => ['settings']]))->toBe([]);
 });
 
-it('reads the named site instead of the current one', function () {
+it('reads the named site instead of the current one', function (): void {
     $variables = getGlobalVariables('subject', 'Health');
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('in')->once()->with('health')->andReturn($variables);
@@ -230,7 +231,7 @@ it('reads the named site instead of the current one', function () {
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'subject', 'site' => 'health']))->toBe('Health');
 });
 
-it('reads a non-scalar site as an empty site handle', function () {
+it('reads a non-scalar site as an empty site handle', function (): void {
     $variables = getGlobalVariables('subject', 'Default');
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('in')->once()->with('')->andReturn($variables);
@@ -240,7 +241,7 @@ it('reads a non-scalar site as an empty site handle', function () {
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'subject', 'site' => ['health']]))->toBe('Default');
 });
 
-it('returns the whole set when var is missing or empty', function (array $parameters) {
+it('returns the whole set when var is missing or empty', function (array $parameters): void {
     $variables = Mockery::mock(Variables::class);
     $variables->shouldReceive('all')->once()->andReturn(['subject' => 'Health']);
     getGlobalSet($variables);
@@ -251,16 +252,16 @@ it('returns the whole set when var is missing or empty', function (array $parame
     'empty' => [['var' => '']],
 ]);
 
-it('parses an antlers field, trimming the template and unwrapping a Value', function (mixed $value) {
+it('parses an antlers field, trimming the template and unwrapping a Value', function (mixed $value): void {
     getGlobalSet(getGlobalVariables('notice', $value), getGlobalBlueprint('notice', true));
 
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'notice']))->toBe('Copyright UAMS');
 })->with([
     'string' => ['  Copyright UAMS  '],
-    'value' => [fn () => new Value('  Copyright UAMS  ')],
+    'value' => [fn (): Value => new Value('  Copyright UAMS  ')],
 ]);
 
-it('returns an antlers field unparsed when it is not text or is blank', function (mixed $value) {
+it('returns an antlers field unparsed when it is not text or is blank', function (mixed $value): void {
     getGlobalSet(getGlobalVariables('notice', $value), getGlobalBlueprint('notice', true));
 
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'notice']))->toBe($value);
@@ -270,18 +271,18 @@ it('returns an antlers field unparsed when it is not text or is blank', function
     'null' => [null],
 ]);
 
-it('returns the value unparsed unless the field enables antlers exactly', function (mixed $blueprint) {
+it('returns the value unparsed unless the field enables antlers exactly', function (mixed $blueprint): void {
     getGlobalSet(getGlobalVariables('notice', '{{ x }}'), $blueprint);
 
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'notice']))->toBe('{{ x }}');
 })->with([
     'no blueprint' => [null],
-    'field missing' => [fn () => getGlobalBlueprint('notice', true, false)],
-    'antlers is the string true' => [fn () => getGlobalBlueprint('notice', 'true')],
-    'antlers unset' => [fn () => getGlobalBlueprint('notice', null)],
+    'field missing' => [fn (): object => getGlobalBlueprint('notice', true, false)],
+    'antlers is the string true' => [fn (): object => getGlobalBlueprint('notice', 'true')],
+    'antlers unset' => [fn (): object => getGlobalBlueprint('notice', null)],
 ]);
 
-it('returns the value unparsed when the blueprint has no field or fieldtype object', function () {
+it('returns the value unparsed when the blueprint has no field or fieldtype object', function (): void {
     $blueprint = Mockery::mock();
     $blueprint->shouldReceive('hasField')->andReturn(true);
     $blueprint->shouldReceive('field')->andReturnNull();
@@ -299,7 +300,7 @@ it('returns the value unparsed when the blueprint has no field or fieldtype obje
     expect(getGlobalTag(['handle' => 'other_settings', 'var' => 'other']))->toBe('{{ y }}');
 });
 
-it('returns the value unparsed when reading the blueprint throws', function () {
+it('returns the value unparsed when reading the blueprint throws', function (): void {
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('inCurrentSite')->andReturn(getGlobalVariables('notice', '{{ x }}'));
     $set->shouldReceive('blueprint')->andThrow(new RuntimeException('no blueprint'));
@@ -308,7 +309,7 @@ it('returns the value unparsed when reading the blueprint throws', function () {
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'notice']))->toBe('{{ x }}');
 });
 
-it('never reads the blueprint for a non-scalar var, which has no field handle', function () {
+it('never reads the blueprint for a non-scalar var, which has no field handle', function (): void {
     $set = Mockery::mock(GlobalSetContract::class);
     $set->shouldReceive('inCurrentSite')->andReturn(getGlobalVariables('', '{{ x }}'));
     $set->shouldReceive('blueprint')->never();
@@ -318,13 +319,13 @@ it('never reads the blueprint for a non-scalar var, which has no field handle', 
     expect(getGlobalTag(['handle' => 'settings', 'var' => ['notice']]))->toBe('{{ x }}');
 });
 
-it('parses a global as untrusted content, so an Antlers PHP block never runs', function () {
+it('parses a global as untrusted content, so an Antlers PHP block never runs', function (): void {
     getGlobalSet(getGlobalVariables('notice', 'A{{? echo "B"; ?}}C'), getGlobalBlueprint('notice', true));
 
     expect(getGlobalTag(['handle' => 'settings', 'var' => 'notice']))->toBe('AC');
 });
 
-it('casts numeric handle, site and var parameters to strings', function () {
+it('casts numeric handle, site and var parameters to strings', function (): void {
     $variables = Mockery::mock(GlobalVariablesContract::class);
     $variables->shouldReceive('get')->once()->with('7')->andReturn('seven');
     $set = Mockery::mock(GlobalSetContract::class);
