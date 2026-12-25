@@ -23,8 +23,6 @@ covers(GlobalOrigin::class);
  * real `uams-web/aether-form-settings` class, a development dependency here; the cases at the end
  * run the path the tag takes when that add-on is not installed.
  *
- * Mutation: no survivor on UAMSWeb\Aether\MultisiteIdentities\Tags\GlobalOrigin, without --covered-only.
- *
  * @command  vendor/bin/pest tests/Integration/GlobalOriginTagTest.php
  */
 it('returns the empty value of its mode when no handle is given', function (array $parameters, string|array $expected): void {
@@ -319,7 +317,7 @@ it('index prefers the captured form-request site over the live current site', fu
     $captured = new FormRequestContext(ip: '', referrer: '', query: [], siteHandle: 'health');
 
     expect($captured->during(fn () => $tag->index()))->toBe('parent-site');
-});
+})->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
 it('falls back to the live current site when the captured form-request site is empty', function () {
     // An active FormRequestContext whose siteHandle is empty must NOT override the live
@@ -366,7 +364,7 @@ it('falls back to the live current site when the captured form-request site is e
     $captured = new FormRequestContext(ip: '', referrer: '', query: [], siteHandle: '');
 
     expect($captured->during(fn () => $tag->index()))->toBe('parent-site');
-});
+})->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
 /**
  * Run the tag in recursive mode for the `default` site over the given global set localizations.
@@ -595,7 +593,7 @@ it('names the form add-on context class it guards on', function (): void {
 
     expect($tag->contextClass())->toBe('UAMSWeb\Aether\Forms\Settings\Support\FormRequestContext')
         ->and(class_exists($tag->contextClass()))->toBeTrue();
-});
+})->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
 it('uses the live current site when the form add-on is not installed, even during a captured render', function (): void {
     // The captured context names `health`; without the form add-on the tag cannot read it,
@@ -616,7 +614,7 @@ it('uses the live current site when the form add-on is not installed, even durin
     $captured = new FormRequestContext(ip: '', referrer: '', query: [], siteHandle: 'health');
 
     expect($captured->during(fn () => $tag->index()))->toBe('parent-site');
-});
+})->skip(! class_exists(FormRequestContext::class), 'needs uams-web/aether-form-settings, a development dependency');
 
 it('resolves the tag by its global_origin handle', function (): void {
     $site = Mockery::mock(SiteObject::class);
