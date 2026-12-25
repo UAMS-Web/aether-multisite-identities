@@ -66,7 +66,7 @@ it('resolves the tag by its logo_raster_fallback handle', function (): void {
     $asset = logoRasterAsset();
     logoRasterExpect($asset, 50, '/img/brand-raster/abc123.png');
 
-    $out = (string) Antlers::parse('{{ logo_raster_fallback :asset="logo" height="50" }}', ['logo' => $asset]);
+    $out = (string) Antlers::parse('{{ logo_raster_fallback :asset="logo" height="50" }}', ['logo' => $asset], true);
 
     expect(trim($out))->toBe('/img/brand-raster/abc123.png');
 });
@@ -75,7 +75,7 @@ it('renders empty when the asset param is missing', function (): void {
     // No asset, so the rasterizer returns null and the tag emits an empty string
     logoRasterExpect(null, 50, null);
 
-    $out = (string) Antlers::parse('{{ logo_raster_fallback height="50" }}');
+    $out = (string) Antlers::parse('{{ logo_raster_fallback height="50" }}', [], true);
 
     expect(trim($out))->toBe('');
 });

@@ -25,7 +25,7 @@ class SvgRasterizer
 {
     /**
      * @param  ImageManagerInterface|null  $imageManager  The image manager whose driver decodes the SVG,
-     *                                                     or null to build the Imagick one on first use
+     *                                                    or null to build the Imagick one on first use
      */
     public function __construct(private ?ImageManagerInterface $imageManager = null) {}
 
