@@ -27,6 +27,25 @@ use UAMSWeb\Aether\MultisiteIdentities\Support\SiteTreeCache;
 class ServiceProvider extends AddonServiceProvider
 {
     /**
+     * The add-on's tags, which schema templates and other stored content call. Statamic
+     * parses that Antlers as user content, where only listed tags run.
+     *
+     * @var list<string>
+     */
+    private const array CONTENT_TAGS = [
+        'footer_logo',
+        'footer_logo:*',
+        'get_global',
+        'get_global:*',
+        'get_schema_logo_urls',
+        'get_schema_logo_urls:*',
+        'global_origin',
+        'global_origin:*',
+        'logo_raster_fallback',
+        'logo_raster_fallback:*',
+    ];
+
+    /**
      * The Vite build of the Control Panel assets. `input` and `publicDirectory`
      * must match `vite.config.js`; the built files are committed under
      * `resources/dist`.
@@ -78,6 +97,26 @@ class ServiceProvider extends AddonServiceProvider
     {
         // Serve the identity globals blueprint for the configured set
         $this->registerIdentityBlueprint();
+
+        // Let the add-on's tags run in content
+        $this->allowContentTags();
+    }
+
+    /**
+     * Add the add-on's tags to Statamic's content allow list, keeping what the host
+     * lists. A host blocks one by listing its name followed by `:*` in
+     * `statamic.antlers.guardedContentTags`.
+     */
+    public function allowContentTags(): void
+    {
+        // An unset list means Statamic's defaults, which `@default` keeps.
+        // Statamic casts a single string to a list, so it is read the same way here.
+        $listed = (array) (config('statamic.antlers.allowedContentTags') ?? '@default');
+
+        // Add only the entries the host does not already list
+        $missing = array_filter(self::CONTENT_TAGS, static fn (string $tag): bool => ! \in_array($tag, $listed, true));
+
+        config()->set('statamic.antlers.allowedContentTags', [...array_values($listed), ...$missing]);
     }
 
     /**
