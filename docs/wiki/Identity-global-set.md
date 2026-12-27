@@ -56,6 +56,8 @@ A site whose own localization stores a `department_organization` is a Department
 
 `header_logo_field` names the header logo field, `global_header_logo` by default.
 
+Each text link row of `global_header_resource_navigation` has a **Show in Mobile Menu** toggle (`show_in_mobile_menu`), off by default. The header hides the text links on narrow screens, and turning the toggle on lists that link below the main menu there. It is meant for the few links a phone visitor needs, such as MyChart. A row saved before the toggle existed reads as off. The add-on stores the choice, and the host application renders the links. The icon links and the footer links have no such toggle.
+
 ### Global Footer (`global_footer`)
 
 | Field | Type | Shown for | Localizable |

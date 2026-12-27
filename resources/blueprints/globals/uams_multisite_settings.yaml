@@ -159,6 +159,13 @@ tabs:
                           config:
                             validate:
                               - required
+                        -
+                          handle: show_in_mobile_menu
+                          field: aether-shared::uamsweb_common.true_false
+                          config:
+                            display: 'Show in Mobile Menu'
+                            instructions: 'The header hides the text links on narrow screens. Turn this on to list this link below the main menu there. Meant for the few links a phone visitor needs, such as MyChart.'
+                            default: false
           -
             handle: global_header_resource_navigation_icon
             field:
