@@ -628,70 +628,70 @@ tabs:
         fields:
           -
             handle: social_facebook
-            field: uamsweb_common_social.facebook
+            field: aether-multisite-identities::uamsweb_common_social.facebook
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_x
-            field: uamsweb_common_social.x
+            field: aether-multisite-identities::uamsweb_common_social.x
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_instagram
-            field: uamsweb_common_social.instagram
+            field: aether-multisite-identities::uamsweb_common_social.instagram
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_youtube
-            field: uamsweb_common_social.youtube
+            field: aether-multisite-identities::uamsweb_common_social.youtube
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_linkedin
-            field: uamsweb_common_social.linkedin
+            field: aether-multisite-identities::uamsweb_common_social.linkedin
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_pinterest
-            field: uamsweb_common_social.pinterest
+            field: aether-multisite-identities::uamsweb_common_social.pinterest
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_bluesky
-            field: uamsweb_common_social.bluesky
+            field: aether-multisite-identities::uamsweb_common_social.bluesky
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_vimeo
-            field: uamsweb_common_social.vimeo
+            field: aether-multisite-identities::uamsweb_common_social.vimeo
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_mastodon
-            field: uamsweb_common_social.mastodon
+            field: aether-multisite-identities::uamsweb_common_social.mastodon
             config:
               localizable: true
               if_any:
                 subject: 'contains_any root,major_entity,sub_entity'
           -
             handle: social_github
-            field: uamsweb_common_social.github
+            field: aether-multisite-identities::uamsweb_common_social.github
             config:
               localizable: true
               if_any:
@@ -712,7 +712,7 @@ tabs:
                 - required
           -
             handle: uamsweb_google_tag_manager_id
-            field: uamsweb_common_identifiers.gtm_id
+            field: aether-multisite-identities::uamsweb_common_identifiers.gtm_id
             config:
               localizable: true
               validate:

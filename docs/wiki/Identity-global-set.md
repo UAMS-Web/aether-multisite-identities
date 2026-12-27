@@ -4,7 +4,7 @@ The identity global set holds what makes each site of a multisite install itself
 
 The add-on serves `resources/blueprints/globals/uams_multisite_settings.yaml` as the blueprint of the set `global_set_handle` names. A host that keeps its own `resources/blueprints/globals/<handle>.yaml` overrides it: Statamic reads the host's file first and falls back to the add-on's only when there is none. Saving the set's blueprint in the Control Panel's blueprint editor writes such a copy, which then hides every later change to the add-on's blueprint. Delete the host's copy to use the add-on's again.
 
-The blueprint imports fields from `uams-web/aether-shared` (`aether-shared::` fieldsets, which Composer installs with the add-on) and two the host still provides, the `uamsweb_common_social` fieldset and the `gtm_id` field of `uamsweb_common_identifiers`, until a shared add-on serves them ([UAMS-Web/aether-shared#154](https://github.com/UAMS-Web/aether-shared/issues/154)).
+The blueprint imports fields from `uams-web/aether-shared` (`aether-shared::` fieldsets, which Composer installs with the add-on) and, since v0.3.0, from the add-on's own `uamsweb_common_social` and `uamsweb_common_identifiers` fieldsets (`aether-multisite-identities::`). A host needs no fieldset for the set. Through v0.2.0 the host had to provide those two, and the set's form failed to open where it did not. The add-on's copies have the handles, defaults and labels of the UAMS site's fieldsets, so stored values stay valid there. A host whose own copy of either differs keeps its version in this set by copying the file to `resources/fieldsets/vendor/aether-multisite-identities/`, which Statamic reads in place of the add-on's.
 
 ## Which fields a site sees
 
@@ -122,14 +122,14 @@ This tab stays in the blueprint until the add-on that owns posts takes it over.
 
 | Field | Type | Shown for | Localizable |
 | --- | --- | --- | --- |
-| `social_facebook`, `social_x`, `social_instagram`, `social_youtube`, `social_linkedin`, `social_pinterest`, `social_bluesky`, `social_vimeo`, `social_mastodon`, `social_github` | from the host's `uamsweb_common_social` fieldset | `root`, `major_entity`, `sub_entity` | yes |
+| `social_facebook`, `social_x`, `social_instagram`, `social_youtube`, `social_linkedin`, `social_pinterest`, `social_bluesky`, `social_vimeo`, `social_mastodon`, `social_github` | from `aether-multisite-identities::uamsweb_common_social` | `root`, `major_entity`, `sub_entity` | yes |
 
 ### Google Tag Manager (`google_tag_manager`)
 
 | Field | Type | Shown for | Localizable |
 | --- | --- | --- | --- |
 | `uamsweb_google_tag_manager_disable` | true/false | all | yes |
-| `uamsweb_google_tag_manager_id` | from the host's `uamsweb_common_identifiers.gtm_id` | while the field above is off | yes |
+| `uamsweb_google_tag_manager_id` | from `aether-multisite-identities::uamsweb_common_identifiers.gtm_id` | while the field above is off | yes |
 
 ### Search Engine Visibility (`search_engine_visibility`)
 

@@ -1,0 +1,13 @@
+title: 'UAMSWeb Common Reusable Fields, Identifiers'
+fields:
+  -
+    handle: gtm_id
+    field:
+      type: identifier
+      preset: google_tag_manager_container_id
+      display: 'Google Tag Manager Container ID'
+      instructions: |-
+        The Google Tag Manager Container ID is a unique identifier for a Google Tag Manager container.
+
+        The value begin with `GTM-` followed by six to eight uppercase alphanumeric characters (e.g., `GTM-ABC123`, `GTM-1234ABC` or `GTM-ABCDEFGH`).
+      localizable: false
