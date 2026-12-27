@@ -25,24 +25,20 @@ use UAMSWeb\Aether\MultisiteIdentities\ServiceProvider;
  *
  * It also covers the "Show in Mobile Menu" toggle of the header text links (#50).
  *
- * The blueprint imports two fieldsets the host still owns, `uamsweb_common_social`
- * and `uamsweb_common_identifiers`; the tests read stubs of them from
- * `tests/Fixtures/host-fieldsets`.
+ * The blueprint's social media and Google Tag Manager fields come from the
+ * add-on's own fieldsets (UAMS-Web/aether-shared#154), so the blueprint resolves
+ * on a site that has no fieldset of its own.
  *
  * @command  vendor/bin/pest tests/Integration/IdentityBlueprintTest.php
  */
 
 /**
- * The identity blueprint as Statamic resolves it for the global set, with the
- * host-owned fieldsets it imports served from their stubs.
+ * The identity blueprint as Statamic resolves it for the global set.
  *
  * @return BlueprintObject The resolved blueprint.
  */
 function identityBlueprint(): BlueprintObject
 {
-    // Serve the host-owned fieldsets from their stubs
-    Fieldset::setDirectory(__DIR__.'/../Fixtures/host-fieldsets');
-
     /** @var ?BlueprintObject $blueprint */
     $blueprint = Blueprint::find('globals.uams_multisite_settings');
     expect($blueprint)->not->toBeNull();
@@ -127,6 +123,29 @@ it('serves the add-on blueprint for the identity global set when the host has no
     expect($blueprint->namespace())->toBe('globals')
         ->and($blueprint->handle())->toBe('uams_multisite_settings')
         ->and(array_keys($blueprint->tabs()->all()))->toContain('template', 'department_hub', 'post_settings', 'search_engine_visibility');
+});
+
+it('resolves its social media and tag manager fields on a site that has no fieldset of its own', function (): void {
+    // Expect the site to have neither fieldset the blueprint could fall back on
+    expect(Fieldset::find('uamsweb_common_social'))->toBeNull()
+        ->and(Fieldset::find('uamsweb_common_identifiers'))->toBeNull();
+
+    // Read the ten social fields and the subfields of each
+    $social = [];
+    foreach (['facebook', 'x', 'instagram', 'youtube', 'linkedin', 'pinterest', 'bluesky', 'vimeo', 'mastodon', 'github'] as $network) {
+        $config = identityField('social_'.$network);
+        $fields = is_array($config['fields'] ?? null) ? $config['fields'] : [];
+        $social[$network] = [$config['type'] ?? null, array_column(array_filter($fields, is_array(...)), 'handle')];
+    }
+
+    // Expect every one to be the group a site stores its handle, address, icon and name in
+    expect(array_unique($social, SORT_REGULAR))->toBe(['facebook' => ['group', ['handle', 'prefix', 'icon', 'name']]]);
+
+    // Expect the container ID field to check its value as one, and to stay hidden while the tag manager is off
+    $container = identityField('uamsweb_google_tag_manager_id');
+    expect($container['type'] ?? null)->toBe('identifier')
+        ->and($container['preset'] ?? null)->toBe('google_tag_manager_container_id')
+        ->and($container['if'] ?? null)->toBe(['uamsweb_google_tag_manager_disable' => 'equals false']);
 });
 
 it('serves the blueprint under the handle the config names', function (): void {
