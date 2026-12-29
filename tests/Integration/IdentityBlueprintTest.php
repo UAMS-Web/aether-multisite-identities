@@ -7,7 +7,9 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Blueprint as BlueprintObject;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use Statamic\Fields\Validator;
+use Statamic\Fieldtypes\Replicator;
 use UAMSWeb\Aether\MultisiteIdentities\ServiceProvider;
 
 /**
@@ -21,24 +23,22 @@ use UAMSWeb\Aether\MultisiteIdentities\ServiceProvider;
  *   - `UAMS-Web/uams-statamic-archive#1351`: the footer information fields (`tax_id`, `display_tax_id`,
  *     `footer_action_link`), all gated by the footer-address `subject` condition.
  *
- * The blueprint imports two fieldsets the host still owns, `uamsweb_common_social`
- * and `uamsweb_common_identifiers`; the tests read stubs of them from
- * `tests/Fixtures/host-fieldsets`.
+ * It also covers the "Show in Mobile Menu" toggle of the header text links (#50).
+ *
+ * The blueprint's social media and Google Tag Manager fields come from the
+ * add-on's own fieldsets (UAMS-Web/aether-shared#154), so the blueprint resolves
+ * on a site that has no fieldset of its own.
  *
  * @command  vendor/bin/pest tests/Integration/IdentityBlueprintTest.php
  */
 
 /**
- * The identity blueprint as Statamic resolves it for the global set, with the
- * host-owned fieldsets it imports served from their stubs.
+ * The identity blueprint as Statamic resolves it for the global set.
  *
  * @return BlueprintObject The resolved blueprint.
  */
 function identityBlueprint(): BlueprintObject
 {
-    // Serve the host-owned fieldsets from their stubs
-    Fieldset::setDirectory(__DIR__.'/../Fixtures/host-fieldsets');
-
     /** @var ?BlueprintObject $blueprint */
     $blueprint = Blueprint::find('globals.uams_multisite_settings');
     expect($blueprint)->not->toBeNull();
@@ -64,6 +64,57 @@ function identityField(string $handle): array
     return $config;
 }
 
+/**
+ * The fields of one row type of a link list in the identity blueprint.
+ *
+ * @param  string  $list  The replicator's handle.
+ * @param  string  $row  The handle of the row's set.
+ * @return Fields The row's fields, holding no values.
+ */
+function identityLinkRow(string $list, string $row): Fields
+{
+    // Read the replicator that holds the rows
+    /** @var ?Field $field */
+    $field = identityBlueprint()->field($list);
+    $replicator = $field?->fieldtype();
+    expect($replicator)->toBeInstanceOf(Replicator::class);
+
+    /** @var Replicator $replicator */
+    /** @var Fields $fields */
+    $fields = $replicator->fields($row);
+
+    return $fields;
+}
+
+/**
+ * The mobile menu toggle of a header text link row, holding the given stored values.
+ *
+ * @param  array<string, mixed>  $stored  The row's stored values.
+ * @return Fields The toggle alone, filled from the stored values.
+ */
+function identityMobileMenuToggle(array $stored): Fields
+{
+    /** @var Fields $toggle */
+    $toggle = identityLinkRow('global_header_resource_navigation', 'new_text_link')->only('show_in_mobile_menu')->addValues($stored);
+
+    return $toggle;
+}
+
+/**
+ * The values a set of fields holds, by handle.
+ *
+ * @param  mixed  $fields  The fields, as Statamic's untyped methods return them.
+ * @return array<string, mixed> Each field's value.
+ */
+function identityFieldValues(mixed $fields): array
+{
+    /** @var Fields $fields */
+    /** @var Collection<string, mixed> $values */
+    $values = $fields->values();
+
+    return $values->all();
+}
+
 it('serves the add-on blueprint for the identity global set when the host has none of its own', function (): void {
     // Resolve the set's blueprint
     $blueprint = identityBlueprint();
@@ -72,6 +123,29 @@ it('serves the add-on blueprint for the identity global set when the host has no
     expect($blueprint->namespace())->toBe('globals')
         ->and($blueprint->handle())->toBe('uams_multisite_settings')
         ->and(array_keys($blueprint->tabs()->all()))->toContain('template', 'department_hub', 'post_settings', 'search_engine_visibility');
+});
+
+it('resolves its social media and tag manager fields on a site that has no fieldset of its own', function (): void {
+    // Expect the site to have neither fieldset the blueprint could fall back on
+    expect(Fieldset::find('uamsweb_common_social'))->toBeNull()
+        ->and(Fieldset::find('uamsweb_common_identifiers'))->toBeNull();
+
+    // Read the ten social fields and the subfields of each
+    $social = [];
+    foreach (['facebook', 'x', 'instagram', 'youtube', 'linkedin', 'pinterest', 'bluesky', 'vimeo', 'mastodon', 'github'] as $network) {
+        $config = identityField('social_'.$network);
+        $fields = is_array($config['fields'] ?? null) ? $config['fields'] : [];
+        $social[$network] = [$config['type'] ?? null, array_column(array_filter($fields, is_array(...)), 'handle')];
+    }
+
+    // Expect every one to be the group a site stores its handle, address, icon and name in
+    expect(array_unique($social, SORT_REGULAR))->toBe(['facebook' => ['group', ['handle', 'prefix', 'icon', 'name']]]);
+
+    // Expect the container ID field to check its value as one, and to stay hidden while the tag manager is off
+    $container = identityField('uamsweb_google_tag_manager_id');
+    expect($container['type'] ?? null)->toBe('identifier')
+        ->and($container['preset'] ?? null)->toBe('google_tag_manager_container_id')
+        ->and($container['if'] ?? null)->toBe(['uamsweb_google_tag_manager_disable' => 'equals false']);
 });
 
 it('serves the blueprint under the handle the config names', function (): void {
@@ -208,3 +282,51 @@ it('exposes a single-value department_organization field scoped to department-un
         ->and($config['query_scopes'] ?? [])->toContain('entries_by_organization_role_department_unit')
         ->and($config['localizable'] ?? null)->toBeTrue();
 });
+
+it('gives each header text link a default-off mobile menu toggle (#50)', function (): void {
+    // Read the row's fields
+    /** @var Collection<string, Field> $fields */
+    $fields = identityLinkRow('global_header_resource_navigation', 'new_text_link')->all();
+
+    /** @var array<string, mixed> $config */
+    $config = $fields->get('show_in_mobile_menu')?->config() ?? [];
+
+    // Expect the toggle after the link, off until an editor turns it on
+    expect($fields->keys()->all())->toBe(['link_group', 'show_in_mobile_menu'])
+        ->and($config['type'] ?? null)->toBe('true_false')
+        ->and($config['display'] ?? null)->toBe('Show in Mobile Menu')
+        ->and($config['default'] ?? null)->toBeFalse();
+});
+
+it('loads and saves a header text link stored without the mobile menu toggle as off (#50)', function (): void {
+    // Load a row stored before the toggle existed, as the Control Panel does
+    $loaded = identityFieldValues(identityMobileMenuToggle([])->preProcess());
+
+    // Expect the toggle to load as off
+    expect($loaded)->toBe(['show_in_mobile_menu' => false]);
+
+    // Expect the save to pass validation, which throws when a rule fails, and to store off
+    expect(identityMobileMenuToggle($loaded)->validate())->toBe(['show_in_mobile_menu' => false])
+        ->and(identityFieldValues(identityMobileMenuToggle($loaded)->process()))->toBe(['show_in_mobile_menu' => false]);
+
+    // Expect a save that still omits the key to pass too
+    expect(identityMobileMenuToggle([])->validate())->toBe([]);
+});
+
+it('stores a mobile menu toggle that is turned on (#50)', function (): void {
+    // Save a row's toggle as on
+    $stored = identityFieldValues(identityMobileMenuToggle(['show_in_mobile_menu' => true])->process());
+
+    // Expect it stored, and loaded again, as on
+    expect($stored)->toBe(['show_in_mobile_menu' => true])
+        ->and(identityFieldValues(identityMobileMenuToggle($stored)->preProcess()))->toBe(['show_in_mobile_menu' => true]);
+});
+
+it('adds no mobile menu toggle to the icon and footer links (#50)', function (string $list, string $row): void {
+    // Expect the link alone in the row
+    expect(identityLinkRow($list, $row)->all()->keys()->all())->toBe(['link_group']);
+})->with([
+    'header icon links' => ['global_header_resource_navigation_icon', 'new_icon_link'],
+    'core footer links' => ['global_footer_resource_navigation', 'text_link'],
+    'supplementary footer links' => ['global_footer_supplementary_resource_navigation', 'text_link'],
+]);

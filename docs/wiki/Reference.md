@@ -5,6 +5,8 @@ Every tag, command, fieldtype and PHP entry point the add-on registers. The conf
 - Fieldtype: [`child_sites`](#child-sites)
 - PHP: [`SiteTreeCache`](#site-tree), [`ChildSitesResolver`](#child-sites)
 
+The tags also run in Antlers stored in content, such as a schema template: the add-on adds them to `statamic.antlers.allowedContentTags` when it boots and keeps the entries the host lists. That includes `get_global`, which reads any global set by its handle, so anyone who can write Antlers in content can read any global set with it. To block a tag in content, list its name followed by `:*`, such as `get_global:*`, in `statamic.antlers.guardedContentTags`.
+
 ## Footer logo owner
 
 `{{ footer_logo }}` returns `handle`, `link` and `text` for the site that owns the footer logo the current site renders: the current site if it sets its own `footer_logo_field`, else the closest ancestor in the origin chain that does, else the top-most ancestor. A value present but empty does not count as setting a logo. An owner handle that no longer names a configured site falls back to the current site. It takes no parameters.

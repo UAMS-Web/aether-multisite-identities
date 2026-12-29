@@ -1,6 +1,0 @@
-title: 'Stub of the host fieldset uamsweb_common_identifiers'
-fields:
-  -
-    handle: gtm_id
-    field:
-      type: text
